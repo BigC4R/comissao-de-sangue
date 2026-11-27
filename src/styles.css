@@ -70,12 +70,13 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --font-pixel: "Press Start 2P", monospace;
 }
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --background: oklch(0.16 0.04 300);
+  --foreground: oklch(0.85 0.12 165);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
@@ -154,3 +155,14 @@
     color: var(--color-foreground);
   }
 }
+
+.game-stage {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1rem; padding: 1rem; background: var(--background);
+}
+.game-canvas {
+  width: min(96vw, calc(85vh * 16 / 9)); aspect-ratio: 16 / 9;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  border: 4px solid var(--foreground); box-shadow: 8px 8px 0 oklch(0.08 0.02 300);
+}
+.game-hint { font-family: var(--font-pixel); font-size: 10px; color: var(--foreground); opacity: .7; text-align: center; }

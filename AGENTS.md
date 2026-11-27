@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Game architecture
+- Game code lives in `src/game` (engine loop, input, palette, sprites as text grids, `scenes/`, `entities/`); React only mounts the canvas via a client-side dynamic import, so the engine never runs during SSR.
+- Render at a low internal resolution (`config.ts`) scaled with `image-rendering: pixelated`; all colors come from `palette.ts` to keep the palette limited.
