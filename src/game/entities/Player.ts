@@ -21,7 +21,8 @@ export class Player {
     this.y = Math.max(12, Math.min(GAME_H - 16, this.y + dy * this.speed * dt));
   }
   draw(ctx: CanvasRenderingContext2D, t: number) {
-    const frame = this.moving && Math.floor(t * 8) % 2 ? Sprites.vendorB! : Sprites.vendorA!;
+    const frame = this.moving && Math.floor(t * 8) % 2 ? Sprites.vendorB : Sprites.vendorA;
+    if (!frame) return;
     const x = Math.round(this.x), y = Math.round(this.y);
     ctx.save();
     if (this.facing < 0) { ctx.translate(x + 16, y); ctx.scale(-1, 1); ctx.drawImage(frame, 0, 0); }

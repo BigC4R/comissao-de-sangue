@@ -32,3 +32,4 @@ use the editor.
 ## Game architecture
 - Game code lives in `src/game` (engine loop, input, palette, sprites as text grids, `scenes/`, `entities/`); React only mounts the canvas via a client-side dynamic import, so the engine never runs during SSR.
 - Render at a low internal resolution (`config.ts`) scaled with `image-rendering: pixelated`; all colors come from `palette.ts` to keep the palette limited.
+- Keep each opening stage in its own Scene implementation and share the dungeon renderer; transitions are presentation-only timers or action presses, so gameplay systems can be added independently.

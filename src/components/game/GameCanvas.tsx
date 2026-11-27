@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { GAME_H, GAME_W } from "@/game/config";
 import type { GameAction } from "@/game/input";
+import { Button } from "@/components/ui/button";
 
 type InputController = typeof import("@/game/input").Input;
 type VirtualInput = (action: GameAction, active: boolean) => void;
@@ -23,7 +24,7 @@ function TouchButton({ action, label, className, children, onVirtualInput }: Tou
   };
 
   return (
-    <button
+    <Button
       type="button"
       className={className}
       aria-label={label}
@@ -39,7 +40,7 @@ function TouchButton({ action, label, className, children, onVirtualInput }: Tou
       onLostPointerCapture={release}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -106,15 +107,15 @@ export function GameCanvas() {
     let cancelled = false;
     // Carrega o motor só no navegador e espera a fonte pixelada.
     (async () => {
-      const [{ Game }, { TitleScene }, { Input }] = await Promise.all([
+      const [{ Game }, { DungeonScene }, { Input }] = await Promise.all([
         import("@/game/engine"),
-        import("@/game/scenes/TitleScene"),
+        import("@/game/scenes/DungeonScene"),
         import("@/game/input"),
       ]);
       await document.fonts.load('16px "Press Start 2P"').catch(() => {});
       if (cancelled || !canvasRef.current) return;
       inputRef.current = Input;
-      const instance = new Game(canvasRef.current, new TitleScene());
+      const instance = new Game(canvasRef.current, new DungeonScene());
       instance.start();
       game = instance;
     })();
@@ -138,6 +139,12 @@ export function GameCanvas() {
           className="game-canvas"
           style={{ width: canvasSize.width, height: canvasSize.height }}
           aria-label="Jogo Vendas do Além"
+          onPointerDown={(event) => {
+            if (event.pointerType === "mouse" && event.button !== 0) return;
+            event.preventDefault();
+            onVirtualInput("start", true);
+            onVirtualInput("start", false);
+          }}
         />
       </div>
       <TouchControls onVirtualInput={onVirtualInput} />

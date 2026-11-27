@@ -13,7 +13,9 @@ export class Game {
 
   constructor(public canvas: HTMLCanvasElement, initial: Scene) {
     canvas.width = GAME_W; canvas.height = GAME_H;
-    this.ctx = canvas.getContext("2d")!;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Seu navegador não conseguiu abrir o jogo.");
+    this.ctx = ctx;
     this.ctx.imageSmoothingEnabled = false;
     Sprites.load();
     this.scene = initial;
