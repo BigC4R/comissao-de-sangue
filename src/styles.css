@@ -150,6 +150,15 @@
     border-color: var(--color-border);
   }
 
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -157,12 +166,116 @@
 }
 
 .game-stage {
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 1rem; padding: 1rem; background: var(--background);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--background);
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.game-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .game-canvas {
-  width: min(96vw, calc(85vh * 16 / 9)); aspect-ratio: 16 / 9;
-  image-rendering: pixelated; image-rendering: crisp-edges;
-  border: 4px solid var(--foreground); box-shadow: 8px 8px 0 oklch(0.08 0.02 300);
+  display: block;
+  flex: none;
+  box-sizing: content-box;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 4px solid var(--foreground);
+  box-shadow: 8px 8px 0 oklch(0.08 0.02 300);
 }
-.game-hint { font-family: var(--font-pixel); font-size: 10px; color: var(--foreground); opacity: .7; text-align: center; }
+.game-hint {
+  position: absolute;
+  z-index: 1;
+  right: 1rem;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: 1rem;
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--foreground);
+  opacity: .7;
+  text-align: center;
+  pointer-events: none;
+}
+
+.touch-controls {
+  --touch-size: clamp(42px, 12vw, 54px);
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+.touch-dpad {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+  display: grid;
+  grid-template: repeat(3, var(--touch-size)) / repeat(3, var(--touch-size));
+  pointer-events: auto;
+}
+.touch-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-size);
+  height: var(--touch-size);
+  margin: 0;
+  padding: 0;
+  border: 3px solid var(--foreground);
+  border-radius: 0;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: 3px 3px 0 var(--foreground);
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  line-height: 1;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-button:active {
+  transform: translate(2px, 2px);
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: 1px 1px 0 var(--foreground);
+}
+.touch-up { grid-area: 1 / 2; }
+.touch-left { grid-area: 2 / 1; }
+.touch-right { grid-area: 2 / 3; }
+.touch-down { grid-area: 3 / 2; }
+.touch-dpad-center {
+  grid-area: 2 / 2;
+  margin: 30%;
+  background: var(--foreground);
+  opacity: .45;
+}
+.touch-action {
+  position: absolute;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--touch-size));
+  width: calc(var(--touch-size) * 1.2);
+  height: calc(var(--touch-size) * 1.2);
+  pointer-events: auto;
+}
+
+@media (pointer: coarse), (hover: none) {
+  .touch-controls { display: block; }
+  .game-hint { display: none; }
+}
+
+@media (max-height: 300px) {
+  .touch-controls { --touch-size: 38px; }
+}

@@ -1,7 +1,11 @@
-// Teclado: setas + WASD
-const keys = new Set<string>();
-const pressed = new Set<string>();
-const MAP: Record<string, string> = {
+// Teclado: setas + WASD; os mesmos comandos aceitam os botões de toque.
+export type GameAction = "up" | "down" | "left" | "right" | "start" | "back";
+
+const keys = new Set<GameAction>();
+const pressed = new Set<GameAction>();
+const virtualKeys = new Set<GameAction>();
+const virtualPressed = new Set<GameAction>();
+const MAP: Record<string, GameAction> = {
   ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
   Enter: "start", Space: "start", Escape: "back",
@@ -15,9 +19,21 @@ function down(e: KeyboardEvent) {
 function up(e: KeyboardEvent) { const a = MAP[e.code]; if (a) keys.delete(a); }
 export const Input = {
   attach() { addEventListener("keydown", down); addEventListener("keyup", up); },
-  detach() { removeEventListener("keydown", down); removeEventListener("keyup", up); keys.clear(); },
-  held: (a: string) => keys.has(a),
+  detach() {
+    removeEventListener("keydown", down); removeEventListener("keyup", up);
+    keys.clear(); pressed.clear(); this.clearVirtual();
+  },
+  setVirtual(action: GameAction, active: boolean) {
+    if (active) {
+      if (!virtualKeys.has(action)) virtualPressed.add(action);
+      virtualKeys.add(action);
+    } else {
+      virtualKeys.delete(action);
+    }
+  },
+  clearVirtual() { virtualKeys.clear(); virtualPressed.clear(); },
+  held: (a: GameAction) => keys.has(a) || virtualKeys.has(a),
   /** true apenas no quadro em que a tecla foi pressionada */
-  justPressed: (a: string) => pressed.has(a),
-  endFrame() { pressed.clear(); },
+  justPressed: (a: GameAction) => pressed.has(a) || virtualPressed.has(a),
+  endFrame() { pressed.clear(); virtualPressed.clear(); },
 };

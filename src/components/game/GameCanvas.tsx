@@ -1,21 +1,146 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { GAME_H, GAME_W } from "@/game/config";
+import type { GameAction } from "@/game/input";
+
+type InputController = typeof import("@/game/input").Input;
+type VirtualInput = (action: GameAction, active: boolean) => void;
+
+type TouchButtonProps = {
+  action: GameAction;
+  label: string;
+  className: string;
+  children: ReactNode;
+  onVirtualInput: VirtualInput;
+};
+
+function TouchButton({ action, label, className, children, onVirtualInput }: TouchButtonProps) {
+  const activePointer = useRef<number | null>(null);
+
+  const release = (event: PointerEvent<HTMLButtonElement>) => {
+    if (activePointer.current !== event.pointerId) return;
+    activePointer.current = null;
+    onVirtualInput(action, false);
+  };
+
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-label={label}
+      onPointerDown={(event) => {
+        if (activePointer.current !== null || (event.pointerType === "mouse" && event.button !== 0)) return;
+        event.preventDefault();
+        activePointer.current = event.pointerId;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        onVirtualInput(action, true);
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onLostPointerCapture={release}
+    >
+      {children}
+    </button>
+  );
+}
+
+function TouchControls({ onVirtualInput }: { onVirtualInput: VirtualInput }) {
+  return (
+    <div className="touch-controls" onContextMenu={(event) => event.preventDefault()}>
+      <div className="touch-dpad" aria-label="Direcional">
+        <TouchButton action="up" label="Mover para cima" className="touch-button touch-up" onVirtualInput={onVirtualInput}>
+          <span aria-hidden="true">▲</span>
+        </TouchButton>
+        <TouchButton action="left" label="Mover para a esquerda" className="touch-button touch-left" onVirtualInput={onVirtualInput}>
+          <span aria-hidden="true">◀</span>
+        </TouchButton>
+        <span className="touch-dpad-center" aria-hidden="true" />
+        <TouchButton action="right" label="Mover para a direita" className="touch-button touch-right" onVirtualInput={onVirtualInput}>
+          <span aria-hidden="true">▶</span>
+        </TouchButton>
+        <TouchButton action="down" label="Mover para baixo" className="touch-button touch-down" onVirtualInput={onVirtualInput}>
+          <span aria-hidden="true">▼</span>
+        </TouchButton>
+      </div>
+      <TouchButton action="start" label="Ação" className="touch-button touch-action" onVirtualInput={onVirtualInput}>
+        A
+      </TouchButton>
+    </div>
+  );
+}
 
 export function GameCanvas() {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<InputController | null>(null);
+  const [canvasSize, setCanvasSize] = useState({ width: GAME_W, height: GAME_H });
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+
+    const resize = () => {
+      const { width, height } = view.getBoundingClientRect();
+      if (width <= 0 || height <= 0) return;
+      const fit = Math.min(width / GAME_W, height / GAME_H);
+      // Prefere pixels inteiros; no retrato estreito, preenche a largura para não ficar miúdo.
+      const portraitFit = height > width && fit < 2;
+      const scale = fit >= 1 && !portraitFit ? Math.floor(fit) : fit;
+      const next = { width: GAME_W * scale, height: GAME_H * scale };
+      setCanvasSize((current) =>
+        current.width === next.width && current.height === next.height ? current : next,
+      );
+    };
+
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(view);
+    window.visualViewport?.addEventListener("resize", resize);
+    return () => {
+      observer.disconnect();
+      window.visualViewport?.removeEventListener("resize", resize);
+    };
+  }, []);
+
   useEffect(() => {
     let game: { stop(): void } | undefined;
     let cancelled = false;
-    // Carrega o motor só no navegador e espera a fonte pixelada
+    // Carrega o motor só no navegador e espera a fonte pixelada.
     (async () => {
-      const [{ Game }, { TitleScene }] = await Promise.all([
-        import("@/game/engine"), import("@/game/scenes/TitleScene"),
+      const [{ Game }, { TitleScene }, { Input }] = await Promise.all([
+        import("@/game/engine"),
+        import("@/game/scenes/TitleScene"),
+        import("@/game/input"),
       ]);
       await document.fonts.load('16px "Press Start 2P"').catch(() => {});
-      if (cancelled || !ref.current) return;
-      const g = new Game(ref.current, new TitleScene());
-      g.start(); game = g;
+      if (cancelled || !canvasRef.current) return;
+      inputRef.current = Input;
+      const instance = new Game(canvasRef.current, new TitleScene());
+      instance.start();
+      game = instance;
     })();
-    return () => { cancelled = true; game?.stop(); };
+    return () => {
+      cancelled = true;
+      inputRef.current?.clearVirtual();
+      inputRef.current = null;
+      game?.stop();
+    };
   }, []);
-  return <canvas ref={ref} className="game-canvas" aria-label="Jogo Vendas do Além" />;
+
+  const onVirtualInput = useCallback<VirtualInput>((action, active) => {
+    inputRef.current?.setVirtual(action, active);
+  }, []);
+
+  return (
+    <>
+      <div className="game-view" ref={viewRef}>
+        <canvas
+          ref={canvasRef}
+          className="game-canvas"
+          style={{ width: canvasSize.width, height: canvasSize.height }}
+          aria-label="Jogo Vendas do Além"
+        />
+      </div>
+      <TouchControls onVirtualInput={onVirtualInput} />
+    </>
+  );
 }
