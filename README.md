@@ -1,14 +1,16 @@
-# Welcome to your Lovable project
+# Vendas do Além
+
+Crie um jogo 2D em pixel art que roda no navegador chamado "VENDAS DO ALÉM". Comece simples: tela de título com o nome do jogo em fonte pixelada, uma cena jogável básica em canvas com personagem em pixel art que se move com as setas ou WASD, e uma estrutura de código organizada para eu expandir depois (cenas, sprites, lógica do jogo). Use paleta de cores limitada e renderização sem suavização (image-rendering: pixelated). Interface em português do Brasil.
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/61cff451-9606-4f0a-87a0-ddda3c872fd8).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +22,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
