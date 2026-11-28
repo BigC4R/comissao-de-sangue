@@ -270,6 +270,15 @@
   height: calc(var(--touch-size) * 1.2);
   pointer-events: auto;
 }
+.touch-phone {
+  position: absolute;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--touch-size) * 2.45);
+  width: calc(var(--touch-size) * 1.2);
+  height: calc(var(--touch-size) * 1.2);
+  font-size: 9px;
+  pointer-events: auto;
+}
 
 @media (pointer: coarse), (hover: none) {
   .touch-controls { display: block; }
