@@ -59,14 +59,14 @@ export const Sprites = {
     ]);
     this.jordanDown = makeSprite([
       "........................", "........................", "........................",
-      "..kkkkkk................", ".kwwddddkbbbbbbkpppppk..",
+      "..kkkkkk................", ".kaaddddkmmmmmmksssssk..",
       ".kwwddddkbbbbbbkpppppk..", "..kkkkkkkkkkkkkkkkkkkk..", "........................",
     ]);
     this.jordanKneel = makeSprite([
-      "................", "................", "....kkkkkk......", "...kwwwwwwk.....",
-      "...kdddddkk.....", "...kddkdddk.....", "....kddddk......", "...kvbbbbvk.....",
-      "..kvvbbbbvvk....", "..kdkbbbbkdk....", "..kdkbbbbkdk....", "...kkbbbbkk.....",
-      "....kpppppk.....", "...kpppppppk....", "...kkkkkkkkk....", "................",
+      "................", "................", "....kkkkkk......", "...kaaaaaak.....",
+      "...kdddddkk.....", "...kddkdddk.....", "....kddddk......", "...kmmmmmmk.....",
+      "..kmmmmmmmmk....", "..kdkmmmmkdk....", "..kdkbbbbkdk....", "...kkmmmmkk.....",
+      "....ksssssk.....", "...ksssssssk....", "...kkkkkkkkk....", "................",
     ]);
     this.grave = makeSprite([
       "................", ".....kkkkkk.....", "....kaaaaaak....", "...kaasssaaak...",
