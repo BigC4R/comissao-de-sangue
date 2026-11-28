@@ -82,7 +82,7 @@ export class PlayScene implements Scene {
 
     if (this.activeApp < 0) {
       text(ctx, "CELULAR", 128, 23, 6, "gold");
-      text(ctx, "JORDAN  •  09:41", 128, 32, 4, "ash");
+      text(ctx, "JORDAN  |  09:41", 128, 32, 4, "ash");
       PHONE_APPS.forEach((app, index) => {
         const x = index % 2 === 0 ? 75 : 132;
         const y = index < 2 ? 40 : 74;
