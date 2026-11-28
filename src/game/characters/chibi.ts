@@ -15,6 +15,7 @@ export type CharSpec = {
   top: string;
   bottom: string;
   shoes: string;
+  glove?: string;
   apron?: string;
   knife?: boolean;
   hood?: string;
@@ -89,13 +90,13 @@ function paint(ctx: CanvasRenderingContext2D, s: CharSpec, dir: "down" | "up" | 
     if (s.badge) px(bx + bw - 3, bodyY + 1, 1, 1, C.gold);
     const swing = walk ? (f === 1 ? 1 : f === 3 ? -1 : 0) : 0;
     const ax = bx + 3 + swing;
-    px(ax, bodyY, 2, 3, robe ? s.top : shade(s.top)); px(ax, bodyY + 3, 2, 1, s.skin);
+    px(ax, bodyY, 2, 3, robe ? s.top : shade(s.top)); px(ax, bodyY + 3, 2, 1, s.glove ?? s.skin);
     if (s.knife) { px(ax + 2, bodyY + 3, 1, 1, C.brown); px(ax + 3, bodyY + 3, 3, 1, C.blade); }
   } else {
     px(bx, bodyY, bw, bodyLen, s.top);
     const swingL = walk && f === 1 ? -1 : walk && f === 3 ? 1 : 0;
-    px(bx - 1, bodyY + swingL, 1, 3, s.top); px(bx - 1, bodyY + 3 + swingL, 1, 1, s.skin);
-    px(bx + bw, bodyY - swingL, 1, 3, s.top); px(bx + bw, bodyY + 3 - swingL, 1, 1, s.skin);
+    px(bx - 1, bodyY + swingL, 1, 3, s.top); px(bx - 1, bodyY + 3 + swingL, 1, 1, s.glove ?? s.skin);
+    px(bx + bw, bodyY - swingL, 1, 3, s.top); px(bx + bw, bodyY + 3 - swingL, 1, 1, s.glove ?? s.skin);
     if (s.apron) {
       if (dir === "down") { px(bx + 1, bodyY + 1, bw - 2, bodyH + 1, s.apron); px(bx + 1, bodyY, 1, 1, s.apron); px(bx + bw - 2, bodyY, 1, 1, s.apron); }
       else { px(bx + 1, bodyY, 1, 3, s.apron); px(bx + bw - 2, bodyY, 1, 3, s.apron); px(bx + 1, bodyY + 3, bw - 2, 1, s.apron); }
@@ -105,6 +106,7 @@ function paint(ctx: CanvasRenderingContext2D, s: CharSpec, dir: "down" | "up" | 
     if (s.knife) {
       const kx = dir === "down" ? bx - 1 : bx + bw;
       const ky = bodyY + 3 + (dir === "down" ? swingL : -swingL);
+      px(kx, ky, 1, 1, C.brown);
       px(kx, ky + 1, 1, 3, C.blade);
     }
   }
