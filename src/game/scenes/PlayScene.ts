@@ -65,7 +65,7 @@ export class PlayScene implements Scene {
         }
         text(ctx, app, 90, y + 1, 5, index === this.selectedApp ? "bone" : "ash", "left", null);
       });
-      text(ctx, "A: ABRIR  B: SAIR", 128, 108, 4, "ghost");
+      text(ctx, "A: ABRIR   P: SAIR", 128, 108, 4, "ghost");
       return;
     }
 
@@ -87,6 +87,6 @@ export class PlayScene implements Scene {
       text(ctx, "SALDO DISPONÍVEL", 128, 51, 4, "bone");
       text(ctx, "R$ 10.000,00", 128, 70, 6, "gold");
     }
-    text(ctx, "A / B: VOLTAR", 128, 108, 4, "ghost");
+    text(ctx, "A: VOLTAR", 128, 108, 4, "ghost");
   }
 }
