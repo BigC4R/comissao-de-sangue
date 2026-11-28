@@ -15,6 +15,6 @@ export class WakeScene implements Scene {
     drawDungeon(ctx, game.time);
     if (this.elapsed < 1.5 && Sprites.jordanDown) ctx.drawImage(Sprites.jordanDown, 113, 107);
     else if (this.elapsed < 2.5 && Sprites.jordanKneel) ctx.drawImage(Sprites.jordanKneel, 113, 101);
-    else drawJordanCloseUp(ctx, 101, 27, game.time);
+    else drawJordanCloseUp(ctx, 110, 35, game.time);
   }
 }
