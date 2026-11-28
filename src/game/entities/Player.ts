@@ -41,7 +41,7 @@ export function drawJordanCloseUp(
   y: number,
   t: number,
   dir: Dir = "down",
-  scale = 3,
+  scale = 2,
 ) {
   const sprite = chibiFrame(JORDAN, dir, "idle", Math.floor(t * 2));
   ctx.drawImage(
