@@ -15,6 +15,23 @@ export class PlayScene implements Scene {
   private activeApp = -1;
 
   update(dt: number, game: Game) {
+    const pointer = Input.takePointer();
+    if (pointer && !this.phoneOpen && pointer.x >= 193 && pointer.y <= 18) {
+      this.phoneOpen = true;
+      return;
+    }
+    if (pointer && this.phoneOpen && this.activeApp < 0 && pointer.x >= 76 && pointer.x <= 180) {
+      const app = Math.floor((pointer.y - 38) / 17);
+      if (app >= 0 && app < PHONE_APPS.length) {
+        this.selectedApp = app;
+        this.activeApp = app;
+        return;
+      }
+    }
+    if (pointer && this.phoneOpen && this.activeApp >= 0 && pointer.y >= 101) {
+      this.activeApp = -1;
+      return;
+    }
     if (Input.justPressed("phone")) {
       this.phoneOpen = !this.phoneOpen;
       this.activeApp = -1;
