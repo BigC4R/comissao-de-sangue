@@ -6,7 +6,7 @@ import { text } from "../text";
 import type { Scene } from "./Scene";
 import { Player } from "../entities/Player";
 
-const PHONE_APPS = ["CÂMERA", "LIGAÇÕES", "SMS / MISSÕES", "BANCO"] as const;
+const PHONE_APPS = ["CÂMERA", "LIGAÇÕES", "SMS/MISSÕES", "BANCO"] as const;
 const APP_ICONS = ["F", "T", "S", "$"] as const;
 
 export class PlayScene implements Scene {
