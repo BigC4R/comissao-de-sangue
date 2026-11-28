@@ -20,7 +20,7 @@ export class Player {
     if (dy) this.facing = dy < 0 ? "up" : "down";
     this.moving = dx !== 0 || dy !== 0;
     this.x = Math.max(0, Math.min(GAME_W - FRAME_W, this.x + dx * this.speed * dt));
-    this.y = Math.max(12, Math.min(GAME_H - FRAME_H, this.y + dy * this.speed * dt));
+    this.y = Math.max(98, Math.min(GAME_H - FRAME_H, this.y + dy * this.speed * dt));
   }
 
   draw(ctx: CanvasRenderingContext2D, t: number) {
@@ -41,7 +41,7 @@ export function drawJordanCloseUp(
   y: number,
   t: number,
   dir: Dir = "down",
-  scale = 2,
+  scale = 1,
 ) {
   const sprite = chibiFrame(JORDAN, dir, "idle", Math.floor(t * 2));
   ctx.drawImage(
