@@ -65,6 +65,9 @@ function TouchControls({ onVirtualInput }: { onVirtualInput: VirtualInput }) {
       <TouchButton action="start" label="Ação" className="touch-button touch-action" onVirtualInput={onVirtualInput}>
         A
       </TouchButton>
+      <TouchButton action="phone" label="Abrir celular" className="touch-button touch-phone" onVirtualInput={onVirtualInput}>
+        TEL
+      </TouchButton>
     </div>
   );
 }
