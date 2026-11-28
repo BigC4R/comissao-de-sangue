@@ -2,7 +2,7 @@ import type { Game } from "../engine";
 import { drawDungeon } from "../dungeon";
 import { Input } from "../input";
 import { PAL } from "../palette";
-import { drawJordan } from "../entities/Player";
+import { drawJordan, drawJordanCloseUp } from "../entities/Player";
 import { text } from "../text";
 import type { Scene } from "./Scene";
 import { PlayScene } from "./PlayScene";
@@ -28,12 +28,16 @@ export class DialogueScene implements Scene {
   }
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     drawDungeon(ctx, game.time);
-    drawJordan(ctx, 113, 74, game.time);
-    ctx.fillStyle = PAL.ash; ctx.fillRect(6, 99, 244, 40);
-    ctx.fillStyle = PAL.black; ctx.fillRect(8, 101, 240, 36);
-    text(ctx, "OBJETIVO", 14, 104, 6, "gold", "left", null);
+    if (this.page === 3) drawJordanCloseUp(ctx, 101, 27, game.time);
+    else drawJordan(ctx, 113, 70, game.time);
+
+    // Painel mais alto e fonte maior para a leitura em telas pequenas.
+    ctx.fillStyle = PAL.ash; ctx.fillRect(6, 94, 244, 48);
+    ctx.fillStyle = PAL.black; ctx.fillRect(8, 96, 240, 44);
+    ctx.fillStyle = PAL.plum; ctx.fillRect(12, 99, 80, 12);
+    text(ctx, "OBJETIVO", 14, 100, 8, "gold", "left", "black");
     const lines = PAGES[this.page];
-    lines?.forEach((line, index) => text(ctx, line, 14, 114 + index * 8, 7, "bone", "left", null));
-    text(ctx, "A: CONTINUAR", 238, 128, 5, "ghost", "right", null);
+    lines?.forEach((line, index) => text(ctx, line, 14, 114 + index * 10, 8, "bone", "left", "black"));
+    text(ctx, "A: CONTINUAR", 238, 134, 5, "ghost", "right", "black");
   }
 }
