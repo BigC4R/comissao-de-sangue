@@ -1,5 +1,5 @@
 // Teclado: setas + WASD; os mesmos comandos aceitam os botões de toque.
-export type GameAction = "up" | "down" | "left" | "right" | "start" | "back";
+export type GameAction = "up" | "down" | "left" | "right" | "start" | "back" | "phone";
 
 const keys = new Set<GameAction>();
 const pressed = new Set<GameAction>();
@@ -8,7 +8,7 @@ const virtualPressed = new Set<GameAction>();
 const MAP: Record<string, GameAction> = {
   ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
-  Enter: "start", Space: "start", Escape: "back",
+  Enter: "start", Space: "start", Escape: "back", KeyP: "phone",
 };
 function down(e: KeyboardEvent) {
   const a = MAP[e.code]; if (!a) return;
