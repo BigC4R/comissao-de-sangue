@@ -8,9 +8,12 @@ import type { Scene } from "./Scene";
 import { PlayScene } from "./PlayScene";
 
 const PAGES = [
-  ["Ela me derrubou...", "Eu apaguei."],
-  ["A vítima fugiu.", "Está sem uma das mãos."],
-  ["Vá atrás dela"],
+  ["Vá atrás do fugitivo.", "Ele está por perto."],
+  ["Procure um homem branco,", "de camisa vermelha,"],
+  ["que esteja sem uma das", "mãos e com o braço"],
+  ["coberto de sangue.", "Mate-o e traga ele"],
+  ["para o matadouro, para", "fazer carne."],
+  ["Use a arma no seu", "inventário para isso."],
 ] as const;
 
 export class DialogueScene implements Scene {
@@ -28,9 +31,9 @@ export class DialogueScene implements Scene {
     drawJordan(ctx, 113, 74, game.time);
     ctx.fillStyle = PAL.ash; ctx.fillRect(6, 99, 244, 40);
     ctx.fillStyle = PAL.black; ctx.fillRect(8, 101, 240, 36);
-    text(ctx, "JORDAN", 14, 104, 6, "gold", "left", null);
+    text(ctx, "OBJETIVO", 14, 104, 6, "gold", "left", null);
     const lines = PAGES[this.page];
-    lines?.forEach((line, index) => text(ctx, line, 14, 115 + index * 9, 8, "bone", "left", null));
-    text(ctx, "▼", 237, 127, 6, "ghost", "right", null);
+    lines?.forEach((line, index) => text(ctx, line, 14, 114 + index * 8, 7, "bone", "left", null));
+    text(ctx, "A: CONTINUAR", 238, 128, 5, "ghost", "right", null);
   }
 }
