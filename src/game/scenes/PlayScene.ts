@@ -1,5 +1,5 @@
 import { GAME_H, GAME_W } from "../config";
-import { drawDungeon } from "../dungeon";
+import { drawDungeon, drawDungeonForeground } from "../dungeon";
 import type { Game } from "../engine";
 import { Input } from "../input";
 import { Player } from "../entities/Player";
@@ -23,6 +23,11 @@ export class PlayScene implements Scene {
   }
 
   update(dt: number, game: Game) {
+    if (Input.justPressed("phone")) {
+      this.phoneOpen = !this.phoneOpen;
+      this.activeApp = -1;
+      return;
+    }
     const pointer = Input.takePointer();
     if (pointer && !this.phoneOpen && pointer.x >= 193 && pointer.y <= 18) {
       this.phoneOpen = true;
@@ -41,10 +46,6 @@ export class PlayScene implements Scene {
       else this.activeApp = -1;
       return;
     }
-    if (Input.justPressed("phone")) {
-      this.phoneOpen = !this.phoneOpen;
-      this.activeApp = -1;
-    }
     if (this.phoneOpen) {
       if (this.activeApp >= 0) {
         if (Input.justPressed("back")) this.activeApp = -1;
@@ -52,7 +53,7 @@ export class PlayScene implements Scene {
           if (this.activeApp === 0) this.takePhoto(game.time);
           else this.activeApp = -1;
         }
-      } else if (Input.justPressed("back") || Input.justPressed("phone")) {
+      } else if (Input.justPressed("back")) {
         this.phoneOpen = false;
       } else {
         if (Input.justPressed("up") || Input.justPressed("left")) {
@@ -74,6 +75,7 @@ export class PlayScene implements Scene {
     ctx.imageSmoothingEnabled = false;
     drawDungeon(ctx, time);
     this.player.draw(ctx, time);
+    drawDungeonForeground(ctx);
   }
 
   private takePhoto(time: number) {
@@ -91,6 +93,7 @@ export class PlayScene implements Scene {
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     drawDungeon(ctx, game.time);
     this.player.draw(ctx, game.time);
+    drawDungeonForeground(ctx);
     if (this.phoneOpen) this.drawPhone(ctx, game.time);
     else {
       ctx.fillStyle = PAL.black; ctx.fillRect(195, 4, 56, 14);
