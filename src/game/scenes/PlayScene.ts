@@ -1,19 +1,26 @@
+import { GAME_H, GAME_W } from "../config";
 import { drawDungeon } from "../dungeon";
 import type { Game } from "../engine";
 import { Input } from "../input";
+import { Player } from "../entities/Player";
 import { PAL } from "../palette";
 import { text } from "../text";
 import type { Scene } from "./Scene";
-import { Player } from "../entities/Player";
 
 const PHONE_APPS = ["CÂMERA", "LIGAÇÕES", "SMS/MISSÕES", "BANCO"] as const;
-const APP_ICONS = ["F", "T", "S", "$"] as const;
 
 export class PlayScene implements Scene {
   player = new Player(113, 101);
   private phoneOpen = false;
   private selectedApp = 0;
   private activeApp = -1;
+  private cameraCanvas = document.createElement("canvas");
+  private cameraPhoto: HTMLCanvasElement | null = null;
+
+  constructor() {
+    this.cameraCanvas.width = GAME_W;
+    this.cameraCanvas.height = GAME_H;
+  }
 
   update(dt: number, game: Game) {
     const pointer = Input.takePointer();
@@ -30,7 +37,8 @@ export class PlayScene implements Scene {
       }
     }
     if (pointer && this.phoneOpen && this.activeApp >= 0 && pointer.y >= 101) {
-      this.activeApp = -1;
+      if (this.activeApp === 0) this.takePhoto(game.time);
+      else this.activeApp = -1;
       return;
     }
     if (Input.justPressed("phone")) {
@@ -39,7 +47,11 @@ export class PlayScene implements Scene {
     }
     if (this.phoneOpen) {
       if (this.activeApp >= 0) {
-        if (Input.justPressed("back") || Input.justPressed("start")) this.activeApp = -1;
+        if (Input.justPressed("back")) this.activeApp = -1;
+        else if (Input.justPressed("start")) {
+          if (this.activeApp === 0) this.takePhoto(game.time);
+          else this.activeApp = -1;
+        }
       } else if (Input.justPressed("back") || Input.justPressed("phone")) {
         this.phoneOpen = false;
       } else {
@@ -56,19 +68,60 @@ export class PlayScene implements Scene {
     this.player.update(dt);
   }
 
+  private renderCamera(time: number) {
+    const ctx = this.cameraCanvas.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    drawDungeon(ctx, time);
+    this.player.draw(ctx, time);
+  }
+
+  private takePhoto(time: number) {
+    this.renderCamera(time);
+    const photo = document.createElement("canvas");
+    photo.width = GAME_W;
+    photo.height = GAME_H;
+    const ctx = photo.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.cameraCanvas, 0, 0);
+    this.cameraPhoto = photo;
+  }
+
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     drawDungeon(ctx, game.time);
     this.player.draw(ctx, game.time);
-    if (this.phoneOpen) this.drawPhone(ctx);
+    if (this.phoneOpen) this.drawPhone(ctx, game.time);
     else {
       ctx.fillStyle = PAL.black; ctx.fillRect(195, 4, 56, 14);
       ctx.fillStyle = PAL.ash; ctx.fillRect(193, 2, 56, 14);
-      text(ctx, "P: CELULAR", 221, 6, 5, "black", "center", null);
+      text(ctx, "E: CELULAR", 221, 6, 5, "black", "center", null);
     }
   }
 
-  private drawPhone(ctx: CanvasRenderingContext2D) {
-    // A moldura, os botões laterais e a tela seguem a paleta do jogo.
+  private drawAppIcon(ctx: CanvasRenderingContext2D, index: number, x: number, y: number, selected: boolean) {
+    const ink = selected ? PAL.gold : PAL.ash;
+    const shade = selected ? PAL.black : PAL.plum;
+    ctx.fillStyle = shade; ctx.fillRect(x, y, 12, 10);
+    ctx.fillStyle = ink;
+    if (index === 0) { // câmera
+      ctx.fillRect(x + 1, y + 2, 10, 7); ctx.fillRect(x + 3, y, 4, 2);
+      ctx.fillStyle = shade; ctx.fillRect(x + 5, y + 4, 3, 3);
+    } else if (index === 1) { // telefone
+      ctx.fillRect(x + 2, y + 1, 2, 3); ctx.fillRect(x + 8, y + 6, 2, 3);
+      ctx.fillRect(x + 3, y + 2, 2, 2); ctx.fillRect(x + 7, y + 6, 2, 2);
+      ctx.fillRect(x + 4, y + 3, 4, 3);
+    } else if (index === 2) { // mensagem
+      ctx.fillRect(x + 1, y + 1, 10, 7); ctx.fillRect(x + 3, y + 8, 2, 2);
+      ctx.fillStyle = shade; ctx.fillRect(x + 3, y + 4, 1, 1); ctx.fillRect(x + 6, y + 4, 1, 1); ctx.fillRect(x + 9, y + 4, 1, 1);
+    } else { // banco
+      ctx.fillRect(x + 1, y + 1, 10, 2); ctx.fillRect(x + 2, y + 3, 8, 1);
+      ctx.fillRect(x + 2, y + 4, 2, 4); ctx.fillRect(x + 5, y + 4, 2, 4); ctx.fillRect(x + 8, y + 4, 2, 4);
+      ctx.fillRect(x + 1, y + 8, 10, 1);
+    }
+  }
+
+  private drawPhone(ctx: CanvasRenderingContext2D, time: number) {
     ctx.fillStyle = "rgba(11, 10, 18, 0.68)"; ctx.fillRect(0, 0, 256, 144);
     ctx.fillStyle = PAL.black; ctx.fillRect(57, 5, 142, 134);
     ctx.fillStyle = PAL.night; ctx.fillRect(60, 7, 136, 130);
@@ -88,14 +141,11 @@ export class PlayScene implements Scene {
         ctx.fillStyle = selected ? PAL.moss : PAL.night; ctx.fillRect(76, y, 104, 14);
         ctx.fillStyle = selected ? PAL.gold : PAL.stone;
         ctx.fillRect(76, y, 104, 1); ctx.fillRect(76, y + 13, 104, 1);
-        if (selected) {
-          ctx.fillRect(76, y, 1, 14); ctx.fillRect(179, y, 1, 14);
-        }
-        ctx.fillStyle = selected ? PAL.gold : PAL.plum; ctx.fillRect(80, y + 2, 10, 10);
-        text(ctx, APP_ICONS[index] ?? "?", 85, y + 3, 5, selected ? "black" : "bone", "center", null);
-        text(ctx, app, 96, y + 4, 5, selected ? "bone" : "ash", "left", null);
+        if (selected) { ctx.fillRect(76, y, 1, 14); ctx.fillRect(179, y, 1, 14); }
+        this.drawAppIcon(ctx, index, 80, y + 2, selected);
+        text(ctx, app, 98, y + 4, 5, selected ? "bone" : "ash", "left", null);
       });
-      text(ctx, "A: ABRIR   P: FECHAR", 128, 108, 4, "ghost");
+      text(ctx, "A: ABRIR   E: FECHAR", 128, 108, 4, "ghost");
       return;
     }
 
@@ -103,26 +153,36 @@ export class PlayScene implements Scene {
     if (title) text(ctx, title, 128, 25, 5, "gold");
     ctx.fillStyle = PAL.plum; ctx.fillRect(78, 35, 100, 1);
     if (this.activeApp === 0) {
-      text(ctx, "FOTOS REGISTRADAS", 128, 49, 5, "bone");
-      text(ctx, "NENHUM REGISTRO", 128, 68, 5, "ash");
-      text(ctx, "A GALERIA ESTÁ VAZIA", 128, 84, 4, "ash");
+      this.renderCamera(time);
+      ctx.fillStyle = PAL.stone; ctx.fillRect(77, 39, 102, 61);
+      ctx.fillStyle = PAL.black; ctx.fillRect(79, 41, 98, 57);
+      ctx.fillStyle = PAL.gold; ctx.fillRect(84, 45, 6, 1); ctx.fillRect(84, 45, 1, 6);
+      ctx.fillRect(166, 45, 6, 1); ctx.fillRect(171, 45, 1, 6);
+      ctx.fillRect(84, 92, 6, 1); ctx.fillRect(84, 87, 1, 6);
+      ctx.fillRect(166, 92, 6, 1); ctx.fillRect(171, 87, 1, 6);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(this.cameraPhoto ?? this.cameraCanvas, 80, 42, 96, 54);
+      text(ctx, this.cameraPhoto ? "FOTO SALVA" : "VISOR DO CENÁRIO", 128, 102, 4, "bone");
+      text(ctx, "A: FOTOGRAFAR   E: FECHAR", 128, 111, 4, "ghost");
     } else if (this.activeApp === 1) {
       text(ctx, "CONTATOS", 128, 48, 6, "bone");
       text(ctx, "Nenhum contato", 128, 66, 5, "ash");
       text(ctx, "salvo ainda.", 128, 77, 5, "ash");
+      text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
     } else if (this.activeApp === 2) {
       text(ctx, "OBJETIVO ATUAL", 128, 45, 5, "bone");
       text(ctx, "Vá atrás do fugitivo.", 128, 60, 5, "gold");
       text(ctx, "Ele está por perto.", 128, 71, 5, "ash");
       text(ctx, "Mensagens e diálogos", 128, 84, 4, "ash");
       text(ctx, "aparecem aqui.", 128, 93, 4, "ash");
+      text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
     } else {
       text(ctx, "SALDO DISPONÍVEL", 128, 48, 5, "bone");
       ctx.fillStyle = PAL.plum; ctx.fillRect(82, 66, 92, 24);
       ctx.fillStyle = PAL.gold; ctx.fillRect(82, 66, 2, 24);
       text(ctx, "R$ 10.000,00", 128, 73, 6, "gold");
       text(ctx, "HISTÓRICO VAZIO", 128, 96, 4, "ash");
+      text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
     }
-    text(ctx, "A: VOLTAR", 128, 108, 5, "ghost");
   }
 }
