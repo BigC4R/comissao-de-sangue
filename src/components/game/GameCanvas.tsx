@@ -141,7 +141,7 @@ export function GameCanvas() {
           ref={canvasRef}
           className="game-canvas"
           style={{ width: canvasSize.width, height: canvasSize.height }}
-          aria-label="Jogo Vendas do Além"
+          aria-label="Jogo Comissão de Sangue"
           onPointerDown={(event) => {
             if (event.pointerType === "mouse" && event.button !== 0) return;
             event.preventDefault();
