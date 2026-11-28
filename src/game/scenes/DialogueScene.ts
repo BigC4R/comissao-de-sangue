@@ -2,7 +2,7 @@ import type { Game } from "../engine";
 import { drawDungeon } from "../dungeon";
 import { Input } from "../input";
 import { PAL } from "../palette";
-import { drawJordan, drawJordanCloseUp } from "../entities/Player";
+import { drawJordan } from "../entities/Player";
 import { text } from "../text";
 import type { Scene } from "./Scene";
 import { PlayScene } from "./PlayScene";
@@ -28,8 +28,7 @@ export class DialogueScene implements Scene {
   }
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     drawDungeon(ctx, game.time);
-    if (this.page === 3) drawJordanCloseUp(ctx, 110, 35, game.time);
-    else drawJordan(ctx, 113, 70, game.time);
+    drawJordan(ctx, 182, 70, game.time);
 
     // Painel mais alto e fonte maior para a leitura em telas pequenas.
     ctx.fillStyle = PAL.ash; ctx.fillRect(6, 94, 244, 48);
