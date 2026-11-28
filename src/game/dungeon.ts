@@ -104,3 +104,12 @@ export function drawDungeon(ctx: CanvasRenderingContext2D, time: number) {
   ctx.fillStyle = PAL.stone; ctx.fillRect(82, 2, 92, 1);
   text(ctx, "CALABOUÇO DO CRISTO", 128, 4, 5, "bone", "center", null);
 }
+
+// Elementos próximos da câmera são desenhados à frente do personagem.
+export function drawDungeonForeground(ctx: CanvasRenderingContext2D) {
+  ctx.drawImage(getGalleryStatueArt(), 100, 21);
+  ctx.fillStyle = PAL.ash; ctx.fillRect(91, 85, 74, 3);
+  ctx.fillStyle = PAL.stone; ctx.fillRect(85, 88, 86, 4);
+  ctx.fillStyle = PAL.black; ctx.fillRect(80, 92, 96, 4);
+  ctx.fillStyle = PAL.violet; ctx.fillRect(88, 88, 80, 1);
+}
