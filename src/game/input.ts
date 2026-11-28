@@ -9,7 +9,7 @@ let pointerPress: { x: number; y: number } | null = null;
 const MAP: Record<string, GameAction> = {
   ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
-  Enter: "start", Space: "start", Escape: "back", KeyP: "phone",
+  Enter: "start", Space: "start", Escape: "back", KeyE: "phone",
 };
 function down(e: KeyboardEvent) {
   const a = MAP[e.code]; if (!a) return;
