@@ -2,7 +2,7 @@ import type { Game } from "../engine";
 import { drawDungeon } from "../dungeon";
 import { Input } from "../input";
 import { PAL } from "../palette";
-import { Sprites } from "../sprites";
+import { drawJordan } from "../entities/Player";
 import { text } from "../text";
 import type { Scene } from "./Scene";
 import { PlayScene } from "./PlayScene";
@@ -25,7 +25,7 @@ export class DialogueScene implements Scene {
   }
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     drawDungeon(ctx, game.time);
-    if (Sprites.vendorA) ctx.drawImage(Sprites.vendorA, 113, 81);
+    drawJordan(ctx, 113, 74, game.time);
     ctx.fillStyle = PAL.ash; ctx.fillRect(6, 99, 244, 40);
     ctx.fillStyle = PAL.black; ctx.fillRect(8, 101, 240, 36);
     text(ctx, "JORDAN", 14, 104, 6, "gold", "left", null);
