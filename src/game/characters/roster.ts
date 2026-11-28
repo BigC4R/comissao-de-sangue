@@ -3,8 +3,8 @@ import type { CharSpec } from "./chibi";
 
 // Variações da base chibi: só cabelo, roupa e paleta mudam.
 export const JORDAN: CharSpec = {
-  id: "jordan", name: "JORDAN", skin: C.skinMid, hair: C.hairBlack, hairStyle: "short",
-  top: C.blue, bottom: C.jeans, shoes: C.brown, apron: C.white, knife: true,
+  id: "jordan", name: "JORDAN", skin: C.skinMid, hair: C.hairGray, hairStyle: "short",
+  top: "#4a4a2f", bottom: "#3b3e42", shoes: "#17181c", glove: "#17181c", beard: C.hairGray, knife: true,
 };
 
 export const CHARACTERS: CharSpec[] = [
