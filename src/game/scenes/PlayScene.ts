@@ -21,14 +21,11 @@ export class PlayScene implements Scene {
       this.phoneOpen = true;
       return;
     }
-    if (pointer && this.phoneOpen && this.activeApp < 0) {
-      const col = pointer.x < 128 ? 0 : 1;
-      const row = pointer.y < 72 ? 0 : 1;
-      const inColumn = col === 0 ? pointer.x >= 74 && pointer.x <= 124 : pointer.x >= 130 && pointer.x <= 183;
-      const inRow = row === 0 ? pointer.y >= 39 && pointer.y <= 69 : pointer.y >= 72 && pointer.y <= 104;
-      if (inColumn && inRow) {
-        this.selectedApp = row * 2 + col;
-        this.activeApp = this.selectedApp;
+    if (pointer && this.phoneOpen && this.activeApp < 0 && pointer.x >= 76 && pointer.x <= 180) {
+      const app = Math.floor((pointer.y - 39) / 16);
+      if (app >= 0 && app < PHONE_APPS.length) {
+        this.selectedApp = app;
+        this.activeApp = app;
         return;
       }
     }
@@ -46,10 +43,12 @@ export class PlayScene implements Scene {
       } else if (Input.justPressed("back") || Input.justPressed("phone")) {
         this.phoneOpen = false;
       } else {
-        if (Input.justPressed("up")) this.selectedApp = (this.selectedApp + 2) % PHONE_APPS.length;
-        if (Input.justPressed("down")) this.selectedApp = (this.selectedApp + 2) % PHONE_APPS.length;
-        if (Input.justPressed("left")) this.selectedApp = this.selectedApp % 2 === 1 ? this.selectedApp - 1 : this.selectedApp;
-        if (Input.justPressed("right")) this.selectedApp = this.selectedApp % 2 === 0 ? this.selectedApp + 1 : this.selectedApp;
+        if (Input.justPressed("up") || Input.justPressed("left")) {
+          this.selectedApp = (this.selectedApp + PHONE_APPS.length - 1) % PHONE_APPS.length;
+        }
+        if (Input.justPressed("down") || Input.justPressed("right")) {
+          this.selectedApp = (this.selectedApp + 1) % PHONE_APPS.length;
+        }
         if (Input.justPressed("start")) this.activeApp = this.selectedApp;
       }
       return;
@@ -84,16 +83,17 @@ export class PlayScene implements Scene {
       text(ctx, "CELULAR", 128, 23, 6, "gold");
       text(ctx, "JORDAN  |  09:41", 128, 32, 4, "ash");
       PHONE_APPS.forEach((app, index) => {
-        const x = index % 2 === 0 ? 75 : 132;
-        const y = index < 2 ? 40 : 74;
+        const y = 39 + index * 16;
         const selected = index === this.selectedApp;
-        ctx.fillStyle = selected ? PAL.moss : PAL.night; ctx.fillRect(x, y, 49, 29);
+        ctx.fillStyle = selected ? PAL.moss : PAL.night; ctx.fillRect(76, y, 104, 14);
         ctx.fillStyle = selected ? PAL.gold : PAL.stone;
-        ctx.fillRect(x, y, 49, 1); ctx.fillRect(x, y + 28, 49, 1);
-        ctx.fillRect(x, y, 1, 29); ctx.fillRect(x + 48, y, 1, 29);
-        ctx.fillStyle = selected ? PAL.gold : PAL.plum; ctx.fillRect(x + 19, y + 2, 11, 10);
-        text(ctx, APP_ICONS[index] ?? "?", x + 24, y + 3, 6, selected ? "black" : "bone", "center", null);
-        text(ctx, app, x + 24, y + 17, 4, selected ? "bone" : "ash", "center", null);
+        ctx.fillRect(76, y, 104, 1); ctx.fillRect(76, y + 13, 104, 1);
+        if (selected) {
+          ctx.fillRect(76, y, 1, 14); ctx.fillRect(179, y, 1, 14);
+        }
+        ctx.fillStyle = selected ? PAL.gold : PAL.plum; ctx.fillRect(80, y + 2, 10, 10);
+        text(ctx, APP_ICONS[index] ?? "?", 85, y + 3, 5, selected ? "black" : "bone", "center", null);
+        text(ctx, app, 96, y + 4, 5, selected ? "bone" : "ash", "left", null);
       });
       text(ctx, "A: ABRIR   P: FECHAR", 128, 108, 4, "ghost");
       return;
@@ -103,26 +103,26 @@ export class PlayScene implements Scene {
     if (title) text(ctx, title, 128, 25, 5, "gold");
     ctx.fillStyle = PAL.plum; ctx.fillRect(78, 35, 100, 1);
     if (this.activeApp === 0) {
-      text(ctx, "FOTOS REGISTRADAS", 128, 50, 4, "bone");
-      text(ctx, "NENHUM REGISTRO", 128, 68, 4, "ash");
-      text(ctx, "A GALERIA ESTÁ VAZIA", 128, 82, 3, "ash");
+      text(ctx, "FOTOS REGISTRADAS", 128, 49, 5, "bone");
+      text(ctx, "NENHUM REGISTRO", 128, 68, 5, "ash");
+      text(ctx, "A GALERIA ESTÁ VAZIA", 128, 84, 4, "ash");
     } else if (this.activeApp === 1) {
-      text(ctx, "CONTATOS", 128, 49, 5, "bone");
-      text(ctx, "Nenhum contato", 128, 66, 4, "ash");
-      text(ctx, "salvo ainda.", 128, 75, 4, "ash");
+      text(ctx, "CONTATOS", 128, 48, 6, "bone");
+      text(ctx, "Nenhum contato", 128, 66, 5, "ash");
+      text(ctx, "salvo ainda.", 128, 77, 5, "ash");
     } else if (this.activeApp === 2) {
-      text(ctx, "OBJETIVO ATUAL", 128, 47, 4, "bone");
-      text(ctx, "Vá atrás do fugitivo.", 128, 61, 4, "gold");
-      text(ctx, "Ele está por perto.", 128, 72, 4, "ash");
-      text(ctx, "Mensagens e diálogos", 128, 85, 3, "ash");
-      text(ctx, "aparecem aqui.", 128, 93, 3, "ash");
+      text(ctx, "OBJETIVO ATUAL", 128, 45, 5, "bone");
+      text(ctx, "Vá atrás do fugitivo.", 128, 60, 5, "gold");
+      text(ctx, "Ele está por perto.", 128, 71, 5, "ash");
+      text(ctx, "Mensagens e diálogos", 128, 84, 4, "ash");
+      text(ctx, "aparecem aqui.", 128, 93, 4, "ash");
     } else {
-      text(ctx, "SALDO DISPONÍVEL", 128, 49, 4, "bone");
+      text(ctx, "SALDO DISPONÍVEL", 128, 48, 5, "bone");
       ctx.fillStyle = PAL.plum; ctx.fillRect(82, 66, 92, 24);
       ctx.fillStyle = PAL.gold; ctx.fillRect(82, 66, 2, 24);
       text(ctx, "R$ 10.000,00", 128, 73, 6, "gold");
-      text(ctx, "HISTÓRICO VAZIO", 128, 96, 3, "ash");
+      text(ctx, "HISTÓRICO VAZIO", 128, 96, 4, "ash");
     }
-    text(ctx, "A: VOLTAR", 128, 108, 4, "ghost");
+    text(ctx, "A: VOLTAR", 128, 108, 5, "ghost");
   }
 }
