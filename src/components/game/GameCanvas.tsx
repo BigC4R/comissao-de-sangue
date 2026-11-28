@@ -145,6 +145,11 @@ export function GameCanvas() {
           onPointerDown={(event) => {
             if (event.pointerType === "mouse" && event.button !== 0) return;
             event.preventDefault();
+            const rect = event.currentTarget.getBoundingClientRect();
+            inputRef.current?.setPointer(
+              ((event.clientX - rect.left) / rect.width) * GAME_W,
+              ((event.clientY - rect.top) / rect.height) * GAME_H,
+            );
             onVirtualInput("start", true);
             onVirtualInput("start", false);
           }}
