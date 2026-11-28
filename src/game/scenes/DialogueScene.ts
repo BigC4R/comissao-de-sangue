@@ -28,7 +28,7 @@ export class DialogueScene implements Scene {
   }
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     drawDungeon(ctx, game.time);
-    if (this.page === 3) drawJordanCloseUp(ctx, 101, 27, game.time);
+    if (this.page === 3) drawJordanCloseUp(ctx, 110, 35, game.time);
     else drawJordan(ctx, 113, 70, game.time);
 
     // Painel mais alto e fonte maior para a leitura em telas pequenas.
