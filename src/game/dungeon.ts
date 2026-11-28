@@ -1,6 +1,29 @@
 import { GAME_H, GAME_W } from "./config";
 import { PAL } from "./palette";
 import { text } from "./text";
+import { bomJesus } from "./scenery/bomJesus";
+
+let galleryStatueArt: HTMLCanvasElement | null = null;
+
+function getGalleryStatueArt() {
+  if (galleryStatueArt) return galleryStatueArt;
+  const gallery = document.createElement("canvas");
+  gallery.width = GAME_W; gallery.height = GAME_H;
+  const galleryCtx = gallery.getContext("2d");
+  if (!galleryCtx) throw new Error("Não foi possível carregar a arte da estátua.");
+  galleryCtx.imageSmoothingEnabled = false;
+  bomJesus.draw(galleryCtx, 0);
+
+  // Recorta o Cristo e o pedestal diretamente da arte de Bom Jesus da galeria.
+  const crop = document.createElement("canvas");
+  crop.width = 56; crop.height = 64;
+  const cropCtx = crop.getContext("2d");
+  if (!cropCtx) throw new Error("Não foi possível preparar a arte da estátua.");
+  cropCtx.imageSmoothingEnabled = false;
+  cropCtx.drawImage(gallery, 100, 18, 56, 64, 0, 0, 56, 64);
+  galleryStatueArt = crop;
+  return crop;
+}
 
 // Cenário compartilhado: interior da estátua, sem colisões ou regras de missão.
 export function drawDungeon(ctx: CanvasRenderingContext2D, time: number) {
@@ -19,27 +42,14 @@ export function drawDungeon(ctx: CanvasRenderingContext2D, time: number) {
     }
   }
 
-  // Nicho de pedra que emoldura o relevo do Cristo.
+  // Nicho de pedra que emoldura o Cristo recortado da galeria.
   ctx.fillStyle = PAL.black; ctx.fillRect(65, 21, 126, 73);
   ctx.fillStyle = PAL.stone; ctx.fillRect(67, 23, 122, 69);
   ctx.fillStyle = PAL.plum; ctx.fillRect(70, 26, 116, 63);
   ctx.fillStyle = PAL.black; ctx.fillRect(73, 29, 110, 57);
   ctx.fillStyle = PAL.violet; ctx.fillRect(71, 27, 114, 1);
   ctx.fillRect(71, 27, 1, 59); ctx.fillRect(185, 27, 1, 59);
-
-  // Grande relevo do Cristo de braços abertos.
-  ctx.fillStyle = PAL.stone;
-  ctx.fillRect(117, 27, 22, 20);
-  ctx.fillRect(87, 50, 82, 8);
-  ctx.fillRect(78, 47, 13, 7); ctx.fillRect(165, 47, 13, 7);
-  ctx.fillRect(115, 47, 26, 37);
-  ctx.fillStyle = PAL.ash;
-  ctx.fillRect(121, 30, 14, 13);
-  ctx.fillRect(90, 50, 27, 2); ctx.fillRect(139, 50, 27, 2);
-  ctx.fillRect(119, 57, 3, 22);
-  ctx.fillStyle = PAL.night;
-  ctx.fillRect(123, 35, 2, 2); ctx.fillRect(131, 35, 2, 2);
-  ctx.fillRect(125, 41, 7, 3); ctx.fillRect(128, 59, 2, 21);
+  ctx.drawImage(getGalleryStatueArt(), 100, 21);
 
   // Base do nicho e degraus do calabouço.
   ctx.fillStyle = PAL.ash; ctx.fillRect(91, 85, 74, 3);
