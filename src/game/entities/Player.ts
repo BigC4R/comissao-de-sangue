@@ -34,3 +34,21 @@ export function drawJordan(ctx: CanvasRenderingContext2D, x: number, y: number, 
   const sprite = chibiFrame(JORDAN, dir, "idle", Math.floor(t * 2));
   ctx.drawImage(sprite, Math.round(x), Math.round(y));
 }
+
+export function drawJordanCloseUp(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  t: number,
+  dir: Dir = "down",
+  scale = 3,
+) {
+  const sprite = chibiFrame(JORDAN, dir, "idle", Math.floor(t * 2));
+  ctx.drawImage(
+    sprite,
+    Math.round(x),
+    Math.round(y),
+    FRAME_W * scale,
+    FRAME_H * scale,
+  );
+}
