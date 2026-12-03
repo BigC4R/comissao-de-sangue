@@ -2,15 +2,18 @@ import type { Game } from "../engine";
 import { drawDungeon } from "../dungeon";
 import { Input } from "../input";
 import { PAL } from "../palette";
-import { Sprites } from "../sprites";
+import { drawJordan } from "../entities/Player";
 import { text } from "../text";
 import type { Scene } from "./Scene";
 import { PlayScene } from "./PlayScene";
 
 const PAGES = [
-  ["Ela me derrubou...", "Eu apaguei."],
-  ["A vítima fugiu.", "Está sem uma das mãos."],
-  ["Vá atrás dela"],
+  ["Vá atrás do fugitivo.", "Ele está por perto."],
+  ["Procure um homem branco,", "de camisa vermelha,"],
+  ["que esteja sem uma das", "mãos e com o braço"],
+  ["coberto de sangue.", "Mate-o e traga ele"],
+  ["para o matadouro, para", "fazer carne."],
+  ["Use a arma no seu", "inventário para isso."],
 ] as const;
 
 export class DialogueScene implements Scene {
@@ -25,12 +28,15 @@ export class DialogueScene implements Scene {
   }
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     drawDungeon(ctx, game.time);
-    if (Sprites.vendorA) ctx.drawImage(Sprites.vendorA, 113, 81);
-    ctx.fillStyle = PAL.ash; ctx.fillRect(6, 99, 244, 40);
-    ctx.fillStyle = PAL.black; ctx.fillRect(8, 101, 240, 36);
-    text(ctx, "JORDAN", 14, 104, 6, "gold", "left", null);
+    drawJordan(ctx, 182, 70, game.time);
+
+    // Painel mais alto e fonte maior para a leitura em telas pequenas.
+    ctx.fillStyle = PAL.ash; ctx.fillRect(6, 94, 244, 48);
+    ctx.fillStyle = PAL.black; ctx.fillRect(8, 96, 240, 44);
+    ctx.fillStyle = PAL.plum; ctx.fillRect(12, 99, 80, 12);
+    text(ctx, "OBJETIVO", 14, 100, 8, "gold", "left", "black");
     const lines = PAGES[this.page];
-    lines?.forEach((line, index) => text(ctx, line, 14, 115 + index * 9, 8, "bone", "left", null));
-    text(ctx, "▼", 237, 127, 6, "ghost", "right", null);
+    lines?.forEach((line, index) => text(ctx, line, 14, 114 + index * 10, 8, "bone", "left", "black"));
+    text(ctx, "A: CONTINUAR", 238, 134, 5, "ghost", "right", "black");
   }
 }

@@ -65,6 +65,9 @@ function TouchControls({ onVirtualInput }: { onVirtualInput: VirtualInput }) {
       <TouchButton action="start" label="Ação" className="touch-button touch-action" onVirtualInput={onVirtualInput}>
         A
       </TouchButton>
+      <TouchButton action="phone" label="Abrir celular" className="touch-button touch-phone" onVirtualInput={onVirtualInput}>
+        TEL
+      </TouchButton>
     </div>
   );
 }
@@ -138,10 +141,15 @@ export function GameCanvas() {
           ref={canvasRef}
           className="game-canvas"
           style={{ width: canvasSize.width, height: canvasSize.height }}
-          aria-label="Jogo Vendas do Além"
+          aria-label="Jogo Comissão de Sangue"
           onPointerDown={(event) => {
             if (event.pointerType === "mouse" && event.button !== 0) return;
             event.preventDefault();
+            const rect = event.currentTarget.getBoundingClientRect();
+            inputRef.current?.setPointer(
+              ((event.clientX - rect.left) / rect.width) * GAME_W,
+              ((event.clientY - rect.top) / rect.height) * GAME_H,
+            );
             onVirtualInput("start", true);
             onVirtualInput("start", false);
           }}

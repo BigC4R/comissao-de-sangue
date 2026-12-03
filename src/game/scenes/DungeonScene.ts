@@ -4,6 +4,7 @@ import { drawDungeon } from "../dungeon";
 import { Input } from "../input";
 import { PAL } from "../palette";
 import { Sprites } from "../sprites";
+import { drawJordan } from "../entities/Player";
 import type { Scene } from "./Scene";
 import { TitleScene } from "./TitleScene";
 
@@ -26,11 +27,7 @@ export class DungeonScene implements Scene {
       return;
     }
     drawDungeon(ctx, game.time);
-    if (Sprites.vendorA) ctx.drawImage(Sprites.vendorA, 102, 101);
+    drawJordan(ctx, 102, 101, game.time);
     if (Sprites.victim) ctx.drawImage(Sprites.victim, 139, 101);
-    // Lâmina erguida entre Jordan e a silhueta; o golpe nunca é mostrado.
-    ctx.fillStyle = PAL.wood; ctx.fillRect(117, 109, 3, 3);
-    ctx.fillStyle = PAL.ash; ctx.fillRect(120, 109, 6, 2);
-    ctx.fillStyle = PAL.bone; ctx.fillRect(120, 109, 5, 1);
   }
 }

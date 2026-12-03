@@ -1,6 +1,7 @@
 import type { Game } from "../engine";
 import { drawDungeon } from "../dungeon";
 import { Sprites } from "../sprites";
+import { drawJordan } from "../entities/Player";
 import type { Scene } from "./Scene";
 import { DialogueScene } from "./DialogueScene";
 
@@ -12,7 +13,8 @@ export class WakeScene implements Scene {
   }
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     drawDungeon(ctx, game.time);
-    const sprite = this.elapsed < 1.5 ? Sprites.jordanDown : this.elapsed < 2.5 ? Sprites.jordanKneel : Sprites.vendorA;
-    if (sprite) ctx.drawImage(sprite, 113, this.elapsed < 1.5 ? 107 : 101);
+    if (this.elapsed < 1.5 && Sprites.jordanDown) ctx.drawImage(Sprites.jordanDown, 113, 107);
+    else if (this.elapsed < 2.5 && Sprites.jordanKneel) ctx.drawImage(Sprites.jordanKneel, 113, 101);
+    else drawJordan(ctx, 113, 98, game.time);
   }
 }
