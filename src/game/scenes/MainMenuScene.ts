@@ -1,4 +1,4 @@
-import { GAME_W } from "../config";
+import { GAME_H, GAME_W } from "../config";
 import { drawDungeon } from "../dungeon";
 import type { Game } from "../engine";
 import { Input } from "../input";
