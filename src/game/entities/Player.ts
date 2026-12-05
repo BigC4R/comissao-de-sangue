@@ -1,4 +1,6 @@
-import { GAME_W, GAME_H } from "../config";
+import { GAME_H } from "../config";
+import { canOccupy, WORLD_WIDTH } from "../world";
+import type { MapId } from "../campaign";
 import { chibiFrame, FRAME_H, FRAME_W, type Dir } from "../characters/chibi";
 import { JORDAN } from "../characters/roster";
 import { Input } from "../input";
@@ -9,7 +11,7 @@ export class Player {
   facing: Dir = "down";
   constructor(public x: number, public y: number) {}
 
-  update(dt: number) {
+  update(dt: number, map: MapId) {
     let dx = 0, dy = 0;
     if (Input.held("left")) dx -= 1;
     if (Input.held("right")) dx += 1;
@@ -19,8 +21,10 @@ export class Player {
     if (dx) this.facing = dx < 0 ? "left" : "right";
     if (dy) this.facing = dy < 0 ? "up" : "down";
     this.moving = dx !== 0 || dy !== 0;
-    this.x = Math.max(0, Math.min(GAME_W - FRAME_W, this.x + dx * this.speed * dt));
-    this.y = Math.max(98, Math.min(GAME_H - FRAME_H, this.y + dy * this.speed * dt));
+    const nextX=Math.max(0,Math.min(WORLD_WIDTH-FRAME_W,this.x+dx*this.speed*dt));
+    const nextY=Math.max(98,Math.min(GAME_H-FRAME_H,this.y+dy*this.speed*dt));
+    if(canOccupy(map,nextX,this.y,FRAME_W,FRAME_H))this.x=nextX;
+    if(canOccupy(map,this.x,nextY,FRAME_W,FRAME_H))this.y=nextY;
   }
 
   draw(ctx: CanvasRenderingContext2D, t: number) {
