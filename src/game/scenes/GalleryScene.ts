@@ -34,7 +34,7 @@ export class GalleryScene implements Scene {
       return;
     }
 
-    if (Input.justPressed("back") || Input.justPressed("gallery")) {
+    if (Input.justPressed("back")) {
       game.setScene(this.previous);
       return;
     }
