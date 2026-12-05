@@ -10,6 +10,7 @@ export class Game {
   time = 0;
   private raf = 0;
   private last = 0;
+  private accumulator = 0;
 
   constructor(public canvas: HTMLCanvasElement, initial: Scene) {
     canvas.width = GAME_W; canvas.height = GAME_H;
@@ -24,11 +25,17 @@ export class Game {
     Input.attach();
     this.scene.enter?.(this);
     const tick = (t: number) => {
-      const dt = Math.min(0.05, (t - (this.last || t)) / 1000);
-      this.last = t; this.time += dt;
-      this.scene.update(dt, this);
+      const frameDt = Math.min(0.25, (t - (this.last || t)) / 1000);
+      this.last = t; this.accumulator += frameDt;
+      const fixedDt = 1 / 60;
+      let updated = false;
+      while (this.accumulator >= fixedDt) {
+        this.time += fixedDt;
+        this.scene.update(fixedDt, this);
+        this.accumulator -= fixedDt;
+        if (!updated) { Input.endFrame(); updated = true; }
+      }
       this.scene.draw(this.ctx, this);
-      Input.endFrame();
       this.raf = requestAnimationFrame(tick);
     };
     this.raf = requestAnimationFrame(tick);
