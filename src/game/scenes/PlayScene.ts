@@ -24,6 +24,7 @@ export class PlayScene implements Scene {
   private selectedMission = 0;
   private cameraCanvas = document.createElement("canvas");
   private cameraPhoto: HTMLCanvasElement | null = null;
+  private saveTimer=0;
 
   constructor(state: CampaignSave = loadSave() ?? freshSave()) {
     this.state=state; this.player=new Player(state.x,state.y);
@@ -33,6 +34,7 @@ export class PlayScene implements Scene {
 
   update(dt: number, game: Game) {
     playMusic(this.state.suspicion > 65 ? "creepy" : "dungeon");
+    this.saveTimer+=dt; if(this.saveTimer>=3){this.persist();this.saveTimer=0;}
     if (Input.justPressed("phone")) {
       this.phoneOpen = !this.phoneOpen;
       this.activeApp = -1;
@@ -216,6 +218,8 @@ export class PlayScene implements Scene {
       text(ctx,"R$ "+this.state.money.toLocaleString("pt-BR")+",00",128,73,5,"gold");text(ctx,"SUSPEITA "+this.state.suspicion+"% FAMÍLIA "+this.state.family+"%",128,96,2,"ash");
       text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
     }
+  }
+
   private drawTalk(ctx:CanvasRenderingContext2D){const m=this.currentMission();ctx.fillStyle="rgba(8,7,16,.95)";ctx.fillRect(8,82,240,59);ctx.fillStyle=PAL.ghost;ctx.fillRect(8,82,240,2);text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,88,4,"gold","left",null);text(ctx,(m?.objective??"A conversa terminou.").slice(0,48),16,100,3,"bone","left",null);if(this.selectedMission===0&&this.state.introDone){const choices=["DISCRETO","FAMÍLIA","AGRESSIVO"];text(ctx,"RESPOSTA: "+choices[this.choice],16,111,3,"gold","left",null);text(ctx,"← / → ESCOLHER",16,119,2,"ash","left",null);}text(ctx,"ENTER / A: CONFIRMAR  ESC: VOLTAR",16,132,3,"ghost","left",null);}
   private drawEnding(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(8,7,16,.96)";ctx.fillRect(12,38,232,69);ctx.fillStyle=PAL.gold;ctx.fillRect(12,38,232,2);text(ctx,this.ending??"",128,52,7,"gold");text(ctx,this.ending==="IMPÉRIO"?"O negócio atravessa fronteiras.":"A investigação revela o esquema.",128,70,3,"bone");text(ctx,"Final definido pelas suas escolhas.",128,83,3,"ash");text(ctx,"ENTER: CONTINUAR",128,96,3,"ghost");}
 }
