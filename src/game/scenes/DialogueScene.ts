@@ -30,7 +30,7 @@ export class DialogueScene implements Scene {
 
   update(dt: number, game: Game) {
     this.elapsed += dt;
-    if (this.elapsed < 0.25 || !Input.justPressed("start")) return;
+    if (this.elapsed < 0.25 || !(Input.justPressed("start") || Input.justPressed("interact"))) return;
     this.page += 1;
     this.elapsed = 0;
     if (this.page >= PAGES.length) { const state=loadSave() ?? freshSave(); state.map="santo-antonio"; state.introDone=false; state.mainIndex=-1; state.x=113; state.y=101; saveCampaign(state); game.setScene(new PlayScene(state)); }
