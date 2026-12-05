@@ -96,7 +96,18 @@ export class MainMenuScene implements Scene {
     if (Input.justPressed("start")) this.activate(game);
   }
 
-  private startSelected(game: Game) {\n    playMusic("haunted");\n    if (this.playSelected === 0) {\n      const saved = loadSave();\n      game.setScene(saved ? new PlayScene(saved) : new ButcherScene());\n    } else {\n      resetCampaign();\n      game.setScene(new ButcherScene());\n    }\n  }\n\n  private activate(game: Game) {
+  private startSelected(game: Game) {
+    playMusic("haunted");
+    if (this.playSelected === 0) {
+      const saved = loadSave();
+      game.setScene(saved ? new PlayScene(saved) : new ButcherScene());
+    } else {
+      resetCampaign();
+      game.setScene(new ButcherScene());
+    }
+  }
+
+  private activate(game: Game) {
     if (this.page === "main") {
       if (this.selected === 0) this.page = "play";
       else if (this.selected === 1) this.page = "options";
