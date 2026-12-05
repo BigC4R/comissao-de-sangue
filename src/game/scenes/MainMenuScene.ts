@@ -1,4 +1,4 @@
-import { GAME_H, GAME_W } from "../config";
+import { GAME_W } from "../config";
 import { drawDungeon } from "../dungeon";
 import type { Game } from "../engine";
 import { Input } from "../input";
@@ -14,12 +14,18 @@ const ITEMS = ["PLAY", "OPTIONS", "CREDITS", "EXIT"] as const;
 export class MainMenuScene implements Scene {
   private page: Page = "main";
   private selected = 0;
+  private playSelected = 0;
   private volume = 55;
   private creditsOffset = 0;
 
   update(_dt: number, game: Game) {
     playMusic("haunted");
     const p = Input.takePointer();
+    if (this.page === "play") {
+      if (Input.justPressed("up") || Input.justPressed("down")) this.playSelected = 1 - this.playSelected;
+      if (Input.justPressed("start")) { playMusic("haunted"); game.setScene(new DungeonScene()); }
+      return;
+    }
     if (p && p.y > 24 && p.y < 92) {
       this.page = "main";
       this.selected = Math.max(0, Math.min(3, Math.floor((p.y - 25) / 17)));
@@ -53,7 +59,7 @@ export class MainMenuScene implements Scene {
       return;
     }
     if (this.page === "play") {
-      game.setScene(new DungeonScene());
+      playMusic("haunted"); game.setScene(new DungeonScene());
       return;
     }
     if (this.page === "options") {
@@ -81,10 +87,10 @@ export class MainMenuScene implements Scene {
       text(ctx, "↑/↓ SELECIONAR   A: ABRIR", 128, 106, 4, "ghost");
     } else if (this.page === "play") {
       text(ctx, "JOGAR", 128, 31, 7, "gold");
-      text(ctx, "CONTINUAR DE ONDE PAROU", 128, 53, 4, "bone");
-      text(ctx, "COMEÇAR NOVA HISTÓRIA", 128, 68, 4, "bone");
+      text(ctx, this.playSelected === 0 ? "> CONTINUAR DE ONDE PAROU" : "  CONTINUAR DE ONDE PAROU", 128, 53, 3, this.playSelected === 0 ? "gold" : "bone");
+      text(ctx, this.playSelected === 1 ? "> COMEÇAR NOVA HISTÓRIA" : "  COMEÇAR NOVA HISTÓRIA", 128, 68, 3, this.playSelected === 1 ? "gold" : "bone");
       text(ctx, "A: INICIAR   ESC: VOLTAR", 128, 105, 4, "ghost");
-      if (Input.justPressed("start")) this.activate(game);
+      text(ctx, "↑/↓ ESCOLHER   A: INICIAR", 128, 91, 4, "ghost");
     } else if (this.page === "options") {
       text(ctx, "OPÇÕES", 128, 30, 7, "gold");
       text(ctx, "VOLUME DA MÚSICA", 128, 48, 5, "bone");
