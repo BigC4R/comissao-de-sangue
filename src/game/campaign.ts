@@ -55,6 +55,7 @@ export function finishMainMission(state: CampaignSave, choice: string) {
   state.money += mission.reward; state.suspicion=Math.min(100,state.suspicion+(choice==="discreto"?2:8));
   if(choice==="família") state.family=Math.min(100,state.family+4);
   state.mainIndex++;
+  state.timeOfDay = state.mainIndex % 2 === 0 ? "dia" : "noite";
 
   const next=MAIN_MISSIONS[state.mainIndex]; if(next) state.map=next.map;
   state.x=113; state.y=101; saveCampaign(state);
