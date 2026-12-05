@@ -48,7 +48,7 @@ export class PlayScene implements Scene {
   update(dt: number, game: Game) {
     playMusic(this.state.suspicion > 65 ? "creepy" : "dungeon");
     this.saveTimer+=dt; if(this.saveTimer>=3){this.persist();this.saveTimer=0;}
-    if(this.fadeTimer>0){this.fadeTimer=Math.max(0,this.fadeTimer-dt);if(this.pendingMap&&this.fadeTimer<0.21){this.state.map=this.pendingMap;this.player.x=this.entrySide==="left"?1:WORLD_WIDTH-FRAME_W-1;this.player.y=101;this.state.timeOfDay=this.state.map==="ufv"?"dia":this.state.map==="santa-rita"?"dia":"noite";this.pendingMap=null;this.persist();}this.updateCamera(dt);return;}
+    if(this.fadeTimer>0){this.fadeTimer=Math.max(0,this.fadeTimer-dt);if(this.pendingMap&&this.fadeTimer<0.21){this.state.map=this.pendingMap;this.player.x=this.entrySide==="left"?1:WORLD_WIDTH-FRAME_W-1;this.player.y=101;this.state.timeOfDay=this.state.map==="ufv"||this.state.map==="cenac"?"dia":this.state.map==="santa-rita"||this.state.map==="onibus"?"fim-de-tarde":this.state.map==="fundao"?"anoitecer":"noite";this.pendingMap=null;this.persist();}this.updateCamera(dt);return;}
     if (Input.justPressed("phone") && !this.pauseOpen) {
       this.phoneOpen = !this.phoneOpen;
       this.activeApp = -1;
@@ -122,7 +122,7 @@ export class PlayScene implements Scene {
     const exits=MAP_EXITS[this.state.map];
     if(this.player.x>=WORLD_WIDTH-FRAME_W-1&&exits?.right){this.beginTransition(exits.right,"left");return;}
     if(this.player.x<=1&&exits?.left){this.beginTransition(exits.left,"right");return;}
-    if(this.state.map==="santa-rita"&&this.player.x>GAME_W&&this.player.x<GAME_W*2&&this.player.y<=98&&Input.justPressed("up")){if(this.state.completedMain.length>=2)this.beginTransition("fundao","left");else this.state.messages.unshift("A passagem para o Fundão ainda está fechada.");return;}
+    const localX=this.player.x%GAME_W;\n    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y<=98&&Input.justPressed("up")){if(this.state.completedMain.length>=2)this.beginTransition("fundao","left");else this.state.messages.unshift("A passagem para o Fundão ainda está fechada.");return;}\n    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y>=GAME_H-FRAME_H&&Input.justPressed("down")){this.beginTransition("onibus","left");return;}\n    if(this.state.map==="ufv"&&localX>=168&&localX<=190&&this.player.y<=98&&Input.justPressed("up")){this.beginTransition("cenac","left");return;}
     this.state.x=this.player.x; this.state.y=this.player.y; this.updateCamera(dt);
   }
 
@@ -251,7 +251,7 @@ export class PlayScene implements Scene {
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-Math.round(this.cameraX),0);
     for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else scene?.draw(ctx,time);ctx.restore();}
-    const mission=this.currentMission();const person=mission?.contact==="Neide"?"vitima1":mission?.contact==="Wendell"?"wendell":mission?.contact==="Tchaco"?"seita":mission?.contact?.includes("Delegada")?"policial":mission?.contact==="Seu Osvaldo"?"dono":"vitima2";const npc=CHARACTERS.find(c=>c.id===person);if(npc&&mission&&this.state.map===mission.map)for(let screen=0;screen<WORLD_SCREENS;screen++)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(time*2)),screen*GAME_W+151,101);
+    if(this.state.timeOfDay!=="dia"&&this.state.timeOfDay!=="manha"){const tint=this.state.timeOfDay==="fim-de-tarde"?"rgba(121,64,48,.18)":this.state.timeOfDay==="anoitecer"?"rgba(31,22,50,.24)":"rgba(10,14,36,.3)";ctx.fillStyle=tint;ctx.fillRect(0,0,WORLD_WIDTH,GAME_H);}\n    const mission=this.currentMission();const person=mission?.contact==="Neide"?"vitima1":mission?.contact==="Wendell"?"wendell":mission?.contact==="Tchaco"?"seita":mission?.contact?.includes("Delegada")?"policial":mission?.contact==="Seu Osvaldo"?"dono":"vitima2";const npc=CHARACTERS.find(c=>c.id===person);if(npc&&mission&&this.state.map===mission.map)for(let screen=0;screen<WORLD_SCREENS;screen++)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(time*2)),screen*GAME_W+151,101);
     if(withPlayer)this.player.draw(ctx,time);if(this.state.map==="bom-jesus"&&!this.state.introDone)for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);drawDungeonForeground(ctx);ctx.restore();}ctx.restore();
   }
   private drawBag(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(5,4,10,.86)";ctx.fillRect(0,0,GAME_W,GAME_H);ctx.fillStyle=PAL.ash;ctx.fillRect(31,28,194,88);ctx.fillStyle=PAL.black;ctx.fillRect(34,31,188,82);text(ctx,"MOCHILA",128,40,6,"gold");if(!this.state.inventory.length)text(ctx,"VAZIA",128,65,4,"bone");else this.state.inventory.slice(0,6).forEach((item,i)=>text(ctx,item,58,56+i*8,3,"bone","left",null));text(ctx,"I / ESC: FECHAR",128,101,3,"ghost");}
