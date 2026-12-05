@@ -6,6 +6,7 @@ import { Player } from "../entities/Player";
 import { PAL } from "../palette";
 import { text } from "../text";
 import type { Scene } from "./Scene";
+import { playMusic } from "../music";
 
 const PHONE_APPS = ["CÂMERA", "LIGAÇÕES", "SMS/MISSÕES", "BANCO"] as const;
 
@@ -23,6 +24,7 @@ export class PlayScene implements Scene {
   }
 
   update(dt: number, game: Game) {
+    playMusic("dungeon");
     if (Input.justPressed("phone")) {
       this.phoneOpen = !this.phoneOpen;
       this.activeApp = -1;
