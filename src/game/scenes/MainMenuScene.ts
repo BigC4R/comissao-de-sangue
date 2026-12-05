@@ -26,7 +26,7 @@ export class MainMenuScene implements Scene {
       if (Input.justPressed("start")) { playMusic("haunted"); game.setScene(new DungeonScene()); }
       return;
     }
-    if (p && p.y > 24 && p.y < 92) {
+    if (p && this.page === "main" && p.y > 24 && p.y < 92) {
       this.page = "main";
       this.selected = Math.max(0, Math.min(3, Math.floor((p.y - 25) / 17)));
       if (p.x > 58 && p.x < 199) this.activate(game);
