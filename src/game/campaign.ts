@@ -57,8 +57,7 @@ export function finishMainMission(state: CampaignSave, choice: string) {
   state.mainIndex++;
   state.timeOfDay = state.mainIndex % 2 === 0 ? "dia" : "noite";
 
-  const next=MAIN_MISSIONS[state.mainIndex]; if(next) state.map=next.map;
-  state.x=113; state.y=101; saveCampaign(state);
+  saveCampaign(state);
 }
 export function finishSideMission(state: CampaignSave, mission: Mission) {
   if(state.completedSide.includes(mission.title)) return;
