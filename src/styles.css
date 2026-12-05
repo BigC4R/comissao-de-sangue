@@ -271,6 +271,15 @@
   height: calc(var(--touch-size) * 1.2);
   pointer-events: auto;
 }
+.touch-inventory {
+  position: absolute;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--touch-size) * 3.9);
+  width: calc(var(--touch-size) * 1.2);
+  height: calc(var(--touch-size) * 1.2);
+  font-size: 7px;
+  pointer-events: auto;
+}
 .touch-phone {
   position: absolute;
   right: max(22px, env(safe-area-inset-right));
