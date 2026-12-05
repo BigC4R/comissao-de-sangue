@@ -90,8 +90,7 @@ export function GameCanvas() {
       if (width <= 0 || height <= 0) return;
       const fit = Math.min(width / GAME_W, height / GAME_H);
       // Prefere pixels inteiros; no retrato estreito, preenche a largura para não ficar miúdo.
-      const portraitFit = height > width && fit < 2;
-      const scale = fit >= 1 && !portraitFit ? Math.floor(fit) : fit;
+      const scale = fit >= 1 ? Math.floor(fit) : fit;
       const next = { width: GAME_W * scale, height: GAME_H * scale };
       setCanvasSize((current) =>
         current.width === next.width && current.height === next.height ? current : next,
