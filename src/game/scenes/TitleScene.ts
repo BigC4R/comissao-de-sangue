@@ -5,10 +5,12 @@ import type { Game } from "../engine";
 import type { Scene } from "./Scene";
 import { WakeScene } from "./WakeScene";
 import { drawDungeon } from "../dungeon";
+import { playMusic } from "../music";
 
 export class TitleScene implements Scene {
   private elapsed = 0;
   update(dt: number, game: Game) {
+    playMusic("haunted");
     this.elapsed += dt;
     if (this.elapsed >= 4.8) game.setScene(new WakeScene());
   }
