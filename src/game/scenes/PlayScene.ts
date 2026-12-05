@@ -103,7 +103,7 @@ export class PlayScene implements Scene {
     if (this.talking) {
       if (this.state.introDone && this.selectedMission===0 && (Input.justPressed("left")||Input.justPressed("right"))) this.choice=(this.choice+1)%3;
       if (Input.justPressed("back")) this.talking=false;
-      else if (Input.justPressed("start")) this.resolveTalk();
+      else if (Input.justPressed("start") || Input.justPressed("interact")) this.resolveTalk();
       return;
     }
     if (this.pauseOpen) {
@@ -127,8 +127,6 @@ export class PlayScene implements Scene {
   }
 
   private currentMission() { return this.selectedMission===0 ? missionNow(this.state) : SIDE_MISSIONS[this.selectedMission-1] ?? null; }
-  private updateCamera(dt:number){const left=this.cameraX+GAME_W*.38,right=this.cameraX+GAME_W*.62;let target=this.cameraX;if(this.player.x<left)target=this.player.x-GAME_W*.38;else if(this.player.x>right)target=this.player.x-GAME_W*.62;this.cameraX=Math.max(0,Math.min(WORLD_WIDTH-GAME_W,this.cameraX+(target-this.cameraX)*Math.min(1,dt*8)));}
-  private beginTransition(map:CampaignSave["map"],side:"left"|"right"){this.pendingMap=map;this.entrySide=side;this.fadeTimer=.42;this.persist();}
   private updateCamera(dt:number){const left=this.cameraX+GAME_W*.38,right=this.cameraX+GAME_W*.62;let target=this.cameraX;if(this.player.x<left)target=this.player.x-GAME_W*.38;else if(this.player.x>right)target=this.player.x-GAME_W*.62;this.cameraX=Math.max(0,Math.min(WORLD_WIDTH-GAME_W,this.cameraX+(target-this.cameraX)*Math.min(1,dt*8)));}
   private beginTransition(map:CampaignSave["map"],side:"left"|"right"){this.pendingMap=map;this.entrySide=side;this.fadeTimer=.42;this.persist();}
   private persist() { this.state.x=this.player.x; this.state.y=this.player.y; saveCampaign(this.state); }
@@ -164,10 +162,10 @@ export class PlayScene implements Scene {
     else {
       ctx.fillStyle = PAL.black; ctx.fillRect(195, 4, 56, 14);
       ctx.fillStyle = PAL.ash; ctx.fillRect(193, 2, 56, 14);
-      text(ctx, "P: CELULAR   E: AÇÃO", 221, 6, 3, "black", "center", null);
+      text(ctx, "P: CELULAR   E: INTERAGIR", 221, 6, 2, "black", "center", null);
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"E: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA ATÉ A SAÍDA • "+MAPS[mission.map].name,7,130,3,"gold","left",null);}
     }
-    if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx); if(this.bagOpen)this.drawBag(ctx);
+    if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
     if(this.fadeTimer>0){const alpha=Math.max(0,1-Math.abs(this.fadeTimer-.21)/.21);ctx.fillStyle="rgba(4,3,9,"+alpha+")";ctx.fillRect(0,0,GAME_W,GAME_H);if(this.fadeTimer<.29&&this.fadeTimer>.13){const name=MAPS[this.pendingMap??this.state.map].name;ctx.fillStyle=PAL.black;ctx.fillRect(24,56,208,32);text(ctx,name,128,62,4,"gold");text(ctx,this.state.timeOfDay.toUpperCase(),128,74,3,"bone");}}
   }
 
@@ -239,7 +237,7 @@ export class PlayScene implements Scene {
     } else if (this.activeApp === 1) {
       text(ctx,"CONTATOS",128,43,5,"bone");this.state.contacts.slice(-5).forEach((name,i)=>text(ctx,(i===this.selectedContact?"▶ ":"• ")+name,86,53+i*8,3,i===this.selectedContact?"gold":"ash","left",null));text(ctx,this.callMessage||"↑ / ↓ ESCOLHER  A: LIGAR",128,101,2,"ghost");text(ctx,"P: VOLTAR",128,110,3,"ghost");
     } else if (this.activeApp === 2) {
-      const mission=this.currentMission();text(ctx,this.selectedMission===0?"MISSÃO PRINCIPAL":"MISSÃO SECUNDÁRIA",128,43,3,"gold");text(ctx,mission?.title.toUpperCase()??"CAMPANHA CONCLUÍDA",128,53,3,"bone");const objective=mission?.objective??"Escolha o final.";text(ctx,objective.slice(0,30),128,64,2,"ash");text(ctx,objective.slice(30,60),128,71,2,"ash");text(ctx,"LOCAL: "+(mission?MAPS[mission.map].name:"—"),128,81,2,"ghost");text(ctx,"↑ / ↓ TROCAR MISSÃO",128,91,2,"gold");text(ctx,"ANDAMENTO "+this.state.completedMain.length+"/10 + "+this.state.completedSide.length+"/6",128,101,2,"bone");text(ctx,"A: MARCAR  E: VOLTAR",128,108,2,"ghost");text(ctx,(this.state.messages[0]??"SEM NOVAS MENSAGENS").slice(0,38),128,116,2,"ash");
+      const mission=this.currentMission();text(ctx,this.selectedMission===0?"MISSÃO PRINCIPAL":"MISSÃO SECUNDÁRIA",128,43,3,"gold");text(ctx,mission?.title.toUpperCase()??"CAMPANHA CONCLUÍDA",128,53,3,"bone");const objective=mission?.objective??"Escolha o final.";text(ctx,objective.slice(0,30),128,64,2,"ash");text(ctx,objective.slice(30,60),128,71,2,"ash");text(ctx,"LOCAL: "+(mission?MAPS[mission.map].name:"—"),128,81,2,"ghost");text(ctx,"↑ / ↓ TROCAR MISSÃO",128,91,2,"gold");text(ctx,"ANDAMENTO "+this.state.completedMain.length+"/10 + "+this.state.completedSide.length+"/6",128,101,2,"bone");text(ctx,"A: MARCAR  P: VOLTAR",128,108,2,"ghost");text(ctx,(this.state.messages[0]??"SEM NOVAS MENSAGENS").slice(0,38),128,116,2,"ash");
     } else {
       text(ctx, "SALDO DISPONÍVEL", 128, 48, 5, "bone");
       ctx.fillStyle = PAL.plum; ctx.fillRect(82, 66, 92, 24);
