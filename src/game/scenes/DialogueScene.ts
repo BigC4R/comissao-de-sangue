@@ -9,6 +9,7 @@ import { chibiFrame } from "../characters/chibi";
 import { text } from "../text";
 import type { Scene } from "./Scene";
 import { PlayScene } from "./PlayScene";
+import { freshSave, loadSave, saveCampaign } from "../campaign";
 
 const NEIDE = CHARACTERS.find((character) => character.id === "vitima1") ?? CHARACTERS[0]!;
 
@@ -32,7 +33,7 @@ export class DialogueScene implements Scene {
     if (this.elapsed < 0.25 || !Input.justPressed("start")) return;
     this.page += 1;
     this.elapsed = 0;
-    if (this.page >= PAGES.length) game.setScene(new PlayScene());
+    if (this.page >= PAGES.length) { const state=loadSave() ?? freshSave(); state.map="santo-antonio"; state.introDone=false; state.mainIndex=-1; state.x=113; state.y=101; saveCampaign(state); game.setScene(new PlayScene(state)); }
   }
 
   draw(ctx: CanvasRenderingContext2D, game: Game) {
