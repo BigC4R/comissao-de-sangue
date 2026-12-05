@@ -33,7 +33,7 @@ export type CampaignSave = {
   version: 1; started: boolean; mainIndex: number; introDone: boolean; map: MapId;
   money: number; suspicion: number; family: number; completedSide: string[];
   completedMain: string[]; choices: Record<string,string>; inventory: string[];
-  contacts: string[]; messages: string[]; x: number; y: number; timeOfDay: "dia"|"noite";
+  contacts: string[]; messages: string[]; x: number; y: number; timeOfDay: "manha"|"dia"|"fim-de-tarde"|"anoitecer"|"noite"|"madrugada";
 };
 const KEY = "comissao-de-sangue-save-v1";
 export function freshSave(): CampaignSave {
