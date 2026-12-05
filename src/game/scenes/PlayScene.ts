@@ -160,12 +160,12 @@ export class PlayScene implements Scene {
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     const map=MAPS[this.state.map];
     this.drawWorld(ctx,game.time,true);
-    ctx.fillStyle=PAL.black;ctx.fillRect(2,2,Math.min(180,GAME_W-4),12);text(ctx,map.name,6,5,3,"bone","left",null);
+    ctx.fillStyle=PAL.black;ctx.fillRect(2,2,Math.min(180,GAME_W-4),12);text(ctx,this.state.map==="santo-antonio"?"CANTINHO DO CÉU":this.state.map==="bom-jesus"?"BJ":map.name,6,5,3,"bone","left",null);
     if (this.phoneOpen) this.drawPhone(ctx, game.time);
     else {
       ctx.fillStyle = PAL.black; ctx.fillRect(195, 4, 56, 14);
       ctx.fillStyle = PAL.ash; ctx.fillRect(193, 2, 56, 14);
-      text(ctx, "P: CELULAR   E: INTERAGIR", 221, 6, 2, "black", "center", null);
+      text(ctx, "P: TEL  E: AÇÃO", 221, 6, 3, "black", "center", null);
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"E: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA ATÉ A SAÍDA • "+MAPS[mission.map].name,7,130,3,"gold","left",null);}
     }
     if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
@@ -266,8 +266,8 @@ export class PlayScene implements Scene {
     text(ctx,"PAUSADO",128,48,7,"gold");
     const rows=["CONTINUAR","VOLTAR AO MENU"];
     rows.forEach((row,i)=>{const y=63+i*18,selected=i===this.pauseSelection;ctx.fillStyle=selected?PAL.moss:PAL.plum;ctx.fillRect(59,y,138,14);if(selected){ctx.fillStyle=PAL.gold;ctx.fillRect(59,y,2,14);}text(ctx,row,128,y+4,4,selected?"bone":"ash");});
-    text(ctx,"↑ / ↓ ESCOLHER   ENTER CONFIRMAR",128,100,3,"ghost");
-    text(ctx,"ESC: RETOMAR",128,107,3,"ghost");
+    text(ctx,"↑ / ↓ ESCOLHER  ENTER OK",128,95,3,"ghost");
+    text(ctx,"ESC: RETOMAR",128,104,3,"ghost");
   }
   private drawEnding(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(8,7,16,.96)";ctx.fillRect(12,38,232,69);ctx.fillStyle=PAL.gold;ctx.fillRect(12,38,232,2);text(ctx,this.ending??"",128,52,7,"gold");text(ctx,this.ending==="IMPÉRIO"?"O negócio atravessa fronteiras.":"A investigação revela o esquema.",128,70,3,"bone");text(ctx,"Final definido pelas suas escolhas.",128,83,3,"ash");text(ctx,"ENTER: CONTINUAR",128,96,3,"ghost");}
 }
