@@ -214,8 +214,7 @@ export class PlayScene implements Scene {
       text(ctx, this.cameraPhoto ? "FOTO SALVA" : "VISOR DO CENÁRIO", 128, 102, 4, "bone");
       text(ctx, "A: FOTOGRAFAR   E: FECHAR", 128, 111, 4, "ghost");
     } else if (this.activeApp === 1) {
-      text(ctx,"CONTATOS",128,43,5,"bone");this.state.contacts.slice(-5).forEach((name,i)=>text(ctx,"• "+name,86,55+i*8,4,"ash","left",null));
-      text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
+      text(ctx,"CONTATOS",128,43,5,"bone");this.state.contacts.slice(-5).forEach((name,i)=>text(ctx,(i===this.selectedContact?"▶ ":"• ")+name,86,53+i*8,3,i===this.selectedContact?"gold":"ash","left",null));text(ctx,this.callMessage||"↑ / ↓ ESCOLHER  A: LIGAR",128,101,2,"ghost");text(ctx,"E: VOLTAR",128,110,3,"ghost");
     } else if (this.activeApp === 2) {
       const mission=this.currentMission();text(ctx,this.selectedMission===0?"MISSÃO PRINCIPAL":"MISSÃO SECUNDÁRIA",128,43,3,"gold");text(ctx,mission?.title.toUpperCase()??"CAMPANHA CONCLUÍDA",128,53,3,"bone");const objective=mission?.objective??"Escolha o final.";text(ctx,objective.slice(0,30),128,64,2,"ash");text(ctx,objective.slice(30,60),128,71,2,"ash");text(ctx,"LOCAL: "+(mission?MAPS[mission.map].name:"—"),128,81,2,"ghost");text(ctx,"↑ / ↓ TROCAR MISSÃO",128,91,2,"gold");text(ctx,"ANDAMENTO "+this.state.completedMain.length+"/10 + "+this.state.completedSide.length+"/6",128,101,2,"bone");text(ctx,"A: MARCAR  E: VOLTAR",128,108,2,"ghost");text(ctx,(this.state.messages[0]??"SEM NOVAS MENSAGENS").slice(0,38),128,116,2,"ash");
     } else {
