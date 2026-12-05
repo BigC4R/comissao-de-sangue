@@ -9,6 +9,7 @@ import { PAL } from "../palette";
 import { text } from "../text";
 import type { Scene } from "./Scene";
 import { playMusic } from "../music";
+import { MainMenuScene } from "./MainMenuScene";
 import { SCENERIES } from "../scenery";
 import { freshSave, loadSave, saveCampaign, missionNow, MAIN_MISSIONS, SIDE_MISSIONS, MAPS, finishMainMission, finishSideMission, type CampaignSave } from "../campaign";
 
@@ -29,6 +30,8 @@ export class PlayScene implements Scene {
   private cameraCanvas = document.createElement("canvas");
   private cameraPhoto: HTMLCanvasElement | null = null;
   private saveTimer=0;
+  private pauseOpen=false;
+  private pauseSelection=0;
 
   constructor(state: CampaignSave = loadSave() ?? freshSave()) {
     this.state=state; this.player=new Player(state.x,state.y);
@@ -94,6 +97,16 @@ export class PlayScene implements Scene {
       else if (Input.justPressed("start")) this.resolveTalk();
       return;
     }
+    if (this.pauseOpen) {
+      if (Input.justPressed("back")) { this.pauseOpen=false; return; }
+      if (Input.justPressed("up") || Input.justPressed("down")) this.pauseSelection=1-this.pauseSelection;
+      if (Input.justPressed("start")) {
+        if (this.pauseSelection===0) this.pauseOpen=false;
+        else { this.persist(); game.setScene(new MainMenuScene()); }
+      }
+      return;
+    }
+    if (Input.justPressed("back")) { this.pauseOpen=true; this.pauseSelection=0; this.persist(); return; }
     const mission=this.currentMission();
     if (Input.justPressed("start") && mission && this.state.map!==mission.map && this.player.x>220) { this.state.map=mission.map; this.player.x=112; this.player.y=101; this.persist(); return; }
     if (Input.justPressed("start") && mission && this.state.map===mission.map) { this.talking=true; this.choice=0; return; }
@@ -146,7 +159,7 @@ export class PlayScene implements Scene {
       text(ctx, "E: CELULAR", 221, 6, 5, "black", "center", null);
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"A: CONVERSAR COM "+mission.contact.toUpperCase():"A: VIAJAR PARA "+MAPS[mission.map].name,7,130,3,"gold","left",null);}
     }
-    if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx);
+    if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx);
   }
 
   private drawAppIcon(ctx: CanvasRenderingContext2D, index: number, x: number, y: number, selected: boolean) {
@@ -228,5 +241,15 @@ export class PlayScene implements Scene {
   }
 
   private drawTalk(ctx:CanvasRenderingContext2D){const m=this.currentMission();ctx.fillStyle="rgba(8,7,16,.95)";ctx.fillRect(8,82,240,59);ctx.fillStyle=PAL.ghost;ctx.fillRect(8,82,240,2);text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,88,4,"gold","left",null);text(ctx,(m?.objective??"A conversa terminou.").slice(0,48),16,100,3,"bone","left",null);if(this.selectedMission===0&&this.state.introDone){const choices=["DISCRETO","FAMÍLIA","AGRESSIVO"];text(ctx,"RESPOSTA: "+choices[this.choice],16,111,3,"gold","left",null);text(ctx,"← / → ESCOLHER",16,119,2,"ash","left",null);}text(ctx,"ENTER / A: CONFIRMAR  ESC: VOLTAR",16,132,3,"ghost","left",null);}
+  private drawPause(ctx:CanvasRenderingContext2D) {
+    ctx.fillStyle="rgba(4,4,10,.82)";ctx.fillRect(0,0,GAME_W,GAME_H);
+    ctx.fillStyle=PAL.ash;ctx.fillRect(38,36,180,74);ctx.fillStyle=PAL.black;ctx.fillRect(41,39,174,68);
+    ctx.fillStyle=PAL.gold;ctx.fillRect(41,39,174,2);
+    text(ctx,"PAUSADO",128,48,7,"gold");
+    const rows=["CONTINUAR","VOLTAR AO MENU"];
+    rows.forEach((row,i)=>{const y=63+i*18,selected=i===this.pauseSelection;ctx.fillStyle=selected?PAL.moss:PAL.plum;ctx.fillRect(59,y,138,14);if(selected){ctx.fillStyle=PAL.gold;ctx.fillRect(59,y,2,14);}text(ctx,row,128,y+4,4,selected?"bone":"ash");});
+    text(ctx,"↑ / ↓ ESCOLHER   ENTER CONFIRMAR",128,100,3,"ghost");
+    text(ctx,"ESC: RETOMAR",128,107,3,"ghost");
+  }
   private drawEnding(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(8,7,16,.96)";ctx.fillRect(12,38,232,69);ctx.fillStyle=PAL.gold;ctx.fillRect(12,38,232,2);text(ctx,this.ending??"",128,52,7,"gold");text(ctx,this.ending==="IMPÉRIO"?"O negócio atravessa fronteiras.":"A investigação revela o esquema.",128,70,3,"bone");text(ctx,"Final definido pelas suas escolhas.",128,83,3,"ash");text(ctx,"ENTER: CONTINUAR",128,96,3,"ghost");}
 }
