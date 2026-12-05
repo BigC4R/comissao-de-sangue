@@ -129,6 +129,8 @@ export class PlayScene implements Scene {
   private currentMission() { return this.selectedMission===0 ? missionNow(this.state) : SIDE_MISSIONS[this.selectedMission-1] ?? null; }
   private updateCamera(dt:number){const left=this.cameraX+GAME_W*.38,right=this.cameraX+GAME_W*.62;let target=this.cameraX;if(this.player.x<left)target=this.player.x-GAME_W*.38;else if(this.player.x>right)target=this.player.x-GAME_W*.62;this.cameraX=Math.max(0,Math.min(WORLD_WIDTH-GAME_W,this.cameraX+(target-this.cameraX)*Math.min(1,dt*8)));}
   private beginTransition(map:CampaignSave["map"],side:"left"|"right"){this.pendingMap=map;this.entrySide=side;this.fadeTimer=.42;this.persist();}
+  private updateCamera(dt:number){const left=this.cameraX+GAME_W*.38,right=this.cameraX+GAME_W*.62;let target=this.cameraX;if(this.player.x<left)target=this.player.x-GAME_W*.38;else if(this.player.x>right)target=this.player.x-GAME_W*.62;this.cameraX=Math.max(0,Math.min(WORLD_WIDTH-GAME_W,this.cameraX+(target-this.cameraX)*Math.min(1,dt*8)));}
+  private beginTransition(map:CampaignSave["map"],side:"left"|"right"){this.pendingMap=map;this.entrySide=side;this.fadeTimer=.42;this.persist();}
   private persist() { this.state.x=this.player.x; this.state.y=this.player.y; saveCampaign(this.state); }
   private resolveTalk() {
     const mission=this.currentMission(); if(!mission){this.talking=false;return;}
@@ -139,14 +141,7 @@ export class PlayScene implements Scene {
   }
 
   private renderCamera(time: number) {
-    const ctx = this.cameraCanvas.getContext("2d");
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    const map=MAPS[this.state.map];
-    const scenery=SCENERIES.find(item=>item.id===map.sceneryId);
-    if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeon(ctx,time); else scenery?.draw(ctx,time);
-    this.player.draw(ctx,time);
-    if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeonForeground(ctx);
+    const ctx=this.cameraCanvas.getContext("2d"); if(!ctx)return; ctx.imageSmoothingEnabled=false; this.drawWorld(ctx,time,true);
   }
 
   private takePhoto(time: number) {
@@ -162,6 +157,7 @@ export class PlayScene implements Scene {
   }
 
   draw(ctx: CanvasRenderingContext2D, game: Game) {
+    const map=MAPS[this.state.map];
     this.drawWorld(ctx,game.time,true);
     ctx.fillStyle=PAL.black;ctx.fillRect(2,2,Math.min(180,GAME_W-4),12);text(ctx,map.name,6,5,3,"bone","left",null);
     if (this.phoneOpen) this.drawPhone(ctx, game.time);
@@ -171,7 +167,7 @@ export class PlayScene implements Scene {
       text(ctx, "P: CELULAR   E: AÇÃO", 221, 6, 3, "black", "center", null);
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"E: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA ATÉ A SAÍDA • "+MAPS[mission.map].name,7,130,3,"gold","left",null);}
     }
-    if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
+    if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx); if(this.bagOpen)this.drawBag(ctx);
     if(this.fadeTimer>0){const alpha=Math.max(0,1-Math.abs(this.fadeTimer-.21)/.21);ctx.fillStyle="rgba(4,3,9,"+alpha+")";ctx.fillRect(0,0,GAME_W,GAME_H);if(this.fadeTimer<.29&&this.fadeTimer>.13){const name=MAPS[this.pendingMap??this.state.map].name;ctx.fillStyle=PAL.black;ctx.fillRect(24,56,208,32);text(ctx,name,128,62,4,"gold");text(ctx,this.state.timeOfDay.toUpperCase(),128,74,3,"bone");}}
   }
 
@@ -256,8 +252,9 @@ export class PlayScene implements Scene {
   private drawTalk(ctx:CanvasRenderingContext2D){const m=this.currentMission();ctx.fillStyle="rgba(8,7,16,.95)";ctx.fillRect(8,82,240,59);ctx.fillStyle=PAL.ghost;ctx.fillRect(8,82,240,2);text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,88,4,"gold","left",null);text(ctx,(m?.objective??"A conversa terminou.").slice(0,48),16,100,3,"bone","left",null);if(this.selectedMission===0&&this.state.introDone){const choices=["DISCRETO","FAMÍLIA","AGRESSIVO"];text(ctx,"RESPOSTA: "+choices[this.choice],16,111,3,"gold","left",null);text(ctx,"← / → ESCOLHER",16,119,2,"ash","left",null);}text(ctx,"E / A: CONFIRMAR  ESC: VOLTAR",16,132,3,"ghost","left",null);}
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-Math.round(this.cameraX),0);
-    for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else scene?.draw(ctx,time);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeonForeground(ctx);const mission=this.currentMission();const person=mission?.contact==="Neide"?"vitima1":mission?.contact==="Wendell"?"wendell":mission?.contact==="Tchaco"?"seita":mission?.contact?.includes("Delegada")?"policial":mission?.contact==="Seu Osvaldo"?"dono":"vitima2";const npc=CHARACTERS.find(c=>c.id===person);if(npc&&mission&&this.state.map===mission.map)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(time*2)),151,101);ctx.restore();}
-    if(withPlayer)this.player.draw(ctx,time);ctx.restore();
+    for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else scene?.draw(ctx,time);ctx.restore();}
+    const mission=this.currentMission();const person=mission?.contact==="Neide"?"vitima1":mission?.contact==="Wendell"?"wendell":mission?.contact==="Tchaco"?"seita":mission?.contact?.includes("Delegada")?"policial":mission?.contact==="Seu Osvaldo"?"dono":"vitima2";const npc=CHARACTERS.find(c=>c.id===person);if(npc&&mission&&this.state.map===mission.map)for(let screen=0;screen<WORLD_SCREENS;screen++)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(time*2)),screen*GAME_W+151,101);
+    if(withPlayer)this.player.draw(ctx,time);if(this.state.map==="bom-jesus"&&!this.state.introDone)for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);drawDungeonForeground(ctx);ctx.restore();}ctx.restore();
   }
   private drawBag(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(5,4,10,.86)";ctx.fillRect(0,0,GAME_W,GAME_H);ctx.fillStyle=PAL.ash;ctx.fillRect(31,28,194,88);ctx.fillStyle=PAL.black;ctx.fillRect(34,31,188,82);text(ctx,"MOCHILA",128,40,6,"gold");if(!this.state.inventory.length)text(ctx,"VAZIA",128,65,4,"bone");else this.state.inventory.slice(0,6).forEach((item,i)=>text(ctx,item,58,56+i*8,3,"bone","left",null));text(ctx,"I / ESC: FECHAR",128,101,3,"ghost");}
   private drawPause(ctx:CanvasRenderingContext2D) {
