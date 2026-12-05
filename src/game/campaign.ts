@@ -46,7 +46,8 @@ export function saveCampaign(state: CampaignSave) { try { localStorage.setItem(K
 export function resetCampaign() { const state=freshSave(); saveCampaign(state); return state; }
 export function missionNow(state: CampaignSave) {
   if (!state.introDone) return {title:"Amostra Grátis", map:"santo-antonio" as MapId, objective:"Siga o rastro até Santo Antônio e encontre Neide.", contact:"Neide", reward:0};
-  return MAIN_MISSIONS[Math.min(state.mainIndex, MAIN_MISSIONS.length-1)] ?? null;
+  if (state.completedMain.length >= MAIN_MISSIONS.length) return null;
+  return MAIN_MISSIONS[state.mainIndex] ?? null;
 }
 export function finishMainMission(state: CampaignSave, choice: string) {
   const mission=MAIN_MISSIONS[state.mainIndex]; if (!mission) return;
@@ -54,7 +55,7 @@ export function finishMainMission(state: CampaignSave, choice: string) {
   state.money += mission.reward; state.suspicion=Math.min(100,state.suspicion+(choice==="discreto"?2:8));
   if(choice==="família") state.family=Math.min(100,state.family+4);
   state.mainIndex++;
-  if(state.mainIndex>=MAIN_MISSIONS.length) state.mainIndex=MAIN_MISSIONS.length-1;
+
   const next=MAIN_MISSIONS[state.mainIndex]; if(next) state.map=next.map;
   state.x=113; state.y=101; saveCampaign(state);
 }
