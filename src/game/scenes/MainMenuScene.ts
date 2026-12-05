@@ -6,7 +6,7 @@ import { text } from "../text";
 import { playMusic, MUSIC_TRACKS, setMusicVolume, toggleMusicMute, isMusicMuted } from "../music";
 import { ufv } from "../scenery/ufv";
 import type { Scene } from "./Scene";
-import { DungeonScene } from "./DungeonScene";
+import { ButcherScene } from "./ButcherScene";
 
 type Page = "main" | "play" | "options" | "credits" | "exit";
 const ITEMS = ["JOGAR", "OPÇÕES", "CRÉDITOS", "SAIR"] as const;
@@ -72,7 +72,7 @@ export class MainMenuScene implements Scene {
     }
     if (this.page === "play") {
       if (Input.justPressed("up") || Input.justPressed("down")) this.playSelected = 1 - this.playSelected;
-      if (Input.justPressed("start")) { playMusic("haunted"); game.setScene(new DungeonScene()); }
+      if (Input.justPressed("start")) { playMusic("haunted"); game.setScene(new ButcherScene()); }
       return;
     }
     if (pointer && this.page === "main" && pointer.y >= 48 && pointer.y <= 119) {
@@ -103,7 +103,7 @@ export class MainMenuScene implements Scene {
       return;
     }
     if (this.page === "play") {
-      playMusic("haunted"); game.setScene(new DungeonScene());
+      playMusic("haunted"); game.setScene(new ButcherScene());
       return;
     }
     if (this.page === "options") { toggleMusicMute(); return; }
