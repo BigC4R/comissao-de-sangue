@@ -13,20 +13,25 @@ import { freshSave, loadSave, saveCampaign, missionNow, MAIN_MISSIONS, SIDE_MISS
 const PHONE_APPS = ["CÂMERA", "LIGAÇÕES", "SMS/MISSÕES", "BANCO"] as const;
 
 export class PlayScene implements Scene {
-  player = new Player(113, 101);
+  player: Player;
+  private talking = false;
+  private choice = 0;
+  private state: CampaignSave;
+  private ending: string | null = null;
   private phoneOpen = false;
   private selectedApp = 0;
   private activeApp = -1;
   private cameraCanvas = document.createElement("canvas");
   private cameraPhoto: HTMLCanvasElement | null = null;
 
-  constructor() {
+  constructor(state: CampaignSave = loadSave() ?? freshSave()) {
+    this.state=state; this.player=new Player(state.x,state.y);
     this.cameraCanvas.width = GAME_W;
     this.cameraCanvas.height = GAME_H;
   }
 
   update(dt: number, game: Game) {
-    playMusic("dungeon");
+    playMusic(this.state.suspicion > 65 ? "creepy" : "dungeon");
     if (Input.justPressed("phone")) {
       this.phoneOpen = !this.phoneOpen;
       this.activeApp = -1;
@@ -53,6 +58,8 @@ export class PlayScene implements Scene {
     if (this.phoneOpen) {
       if (this.activeApp >= 0) {
         if (Input.justPressed("back")) this.activeApp = -1;
+        else if (this.activeApp === 2 && (Input.justPressed("up") || Input.justPressed("left"))) this.selectedMission = (this.selectedMission + 6) % 7;
+        else if (this.activeApp === 2 && (Input.justPressed("down") || Input.justPressed("right"))) this.selectedMission = (this.selectedMission + 1) % 7;
         else if (Input.justPressed("start")) {
           if (this.activeApp === 0) this.takePhoto(game.time);
           else this.activeApp = -1;
@@ -70,7 +77,27 @@ export class PlayScene implements Scene {
       }
       return;
     }
-    this.player.update(dt);
+    if (this.ending) { if (Input.justPressed("start") || Input.justPressed("back")) this.ending=null; return; }
+    if (this.talking) {
+      if (this.state.introDone && this.selectedMission===0 && (Input.justPressed("left")||Input.justPressed("right"))) this.choice=(this.choice+1)%3;
+      if (Input.justPressed("back")) this.talking=false;
+      else if (Input.justPressed("start")) this.resolveTalk();
+      return;
+    }
+    const mission=this.currentMission();
+    if (Input.justPressed("start") && mission && this.state.map!==mission.map && this.player.x>220) { this.state.map=mission.map; this.player.x=112; this.player.y=101; this.persist(); return; }
+    if (Input.justPressed("start") && mission && this.state.map===mission.map) { this.talking=true; this.choice=0; return; }
+    this.player.update(dt); this.state.x=this.player.x; this.state.y=this.player.y;
+  }
+
+  private currentMission() { return this.selectedMission===0 ? missionNow(this.state) : SIDE_MISSIONS[this.selectedMission-1] ?? null; }
+  private persist() { this.state.x=this.player.x; this.state.y=this.player.y; saveCampaign(this.state); }
+  private resolveTalk() {
+    const mission=this.currentMission(); if(!mission){this.talking=false;return;}
+    if(this.selectedMission>0){const side=SIDE_MISSIONS[this.selectedMission-1]!;finishSideMission(this.state,side);this.state.contacts=Array.from(new Set([...this.state.contacts,mission.contact]));this.state.messages.unshift(mission.contact+": Pedido concluído.");this.talking=false;this.persist();return;}
+    if(!this.state.introDone){this.state.introDone=true;this.state.mainIndex=0;this.state.map=MAIN_MISSIONS[0]!.map;this.state.contacts=Array.from(new Set([...this.state.contacts,"Neide",MAIN_MISSIONS[0]!.contact]));this.state.messages.unshift("Neide: Eu conheço os seus livros.");this.talking=false;this.persist();return;}
+    const labels=["discreto","família","agressivo"];finishMainMission(this.state,labels[this.choice]??labels[0]!);this.state.contacts=Array.from(new Set([...this.state.contacts,mission.contact]));this.state.messages.unshift(mission.contact+": Combinado. Até a próxima.");
+    if(this.state.completedMain.length>=10)this.ending=this.state.suspicion<55&&this.state.money>=18000?"IMPÉRIO":"A QUEDA";this.talking=false;this.persist();
   }
 
   private renderCamera(time: number) {
@@ -95,15 +122,18 @@ export class PlayScene implements Scene {
   }
 
   draw(ctx: CanvasRenderingContext2D, game: Game) {
-    drawDungeon(ctx, game.time);
-    this.player.draw(ctx, game.time);
-    drawDungeonForeground(ctx);
+    const map=MAPS[this.state.map]; const scenery=SCENERIES.find(item=>item.id===map.sceneryId);
+    if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeon(ctx,game.time); else scenery?.draw(ctx,game.time);
+    this.player.draw(ctx,game.time); if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeonForeground(ctx);
+    ctx.fillStyle=PAL.black;ctx.fillRect(2,2,Math.min(180,GAME_W-4),12);text(ctx,map.name,6,5,3,"bone","left",null);
     if (this.phoneOpen) this.drawPhone(ctx, game.time);
     else {
       ctx.fillStyle = PAL.black; ctx.fillRect(195, 4, 56, 14);
       ctx.fillStyle = PAL.ash; ctx.fillRect(193, 2, 56, 14);
       text(ctx, "E: CELULAR", 221, 6, 5, "black", "center", null);
+      const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"A: CONVERSAR COM "+mission.contact.toUpperCase():"A: VIAJAR PARA "+MAPS[mission.map].name,7,130,3,"gold","left",null);}
     }
+    if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx);
   }
 
   private drawAppIcon(ctx: CanvasRenderingContext2D, index: number, x: number, y: number, selected: boolean) {
@@ -172,24 +202,18 @@ export class PlayScene implements Scene {
       text(ctx, this.cameraPhoto ? "FOTO SALVA" : "VISOR DO CENÁRIO", 128, 102, 4, "bone");
       text(ctx, "A: FOTOGRAFAR   E: FECHAR", 128, 111, 4, "ghost");
     } else if (this.activeApp === 1) {
-      text(ctx, "CONTATOS", 128, 48, 6, "bone");
-      text(ctx, "Nenhum contato", 128, 66, 5, "ash");
-      text(ctx, "salvo ainda.", 128, 77, 5, "ash");
+      text(ctx,"CONTATOS",128,43,5,"bone");this.state.contacts.slice(-5).forEach((name,i)=>text(ctx,"• "+name,86,55+i*8,4,"ash","left",null));
       text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
     } else if (this.activeApp === 2) {
-      text(ctx, "OBJETIVO ATUAL", 128, 45, 5, "bone");
-      text(ctx, "Vá atrás do fugitivo.", 128, 60, 5, "gold");
-      text(ctx, "Ele está por perto.", 128, 71, 5, "ash");
-      text(ctx, "Mensagens e diálogos", 128, 84, 4, "ash");
-      text(ctx, "aparecem aqui.", 128, 93, 4, "ash");
-      text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
+      const mission=this.currentMission();text(ctx,this.selectedMission===0?"MISSÃO PRINCIPAL":"MISSÃO SECUNDÁRIA",128,43,3,"gold");text(ctx,mission?.title.toUpperCase()??"CAMPANHA CONCLUÍDA",128,53,3,"bone");const objective=mission?.objective??"Escolha o final.";text(ctx,objective.slice(0,30),128,64,2,"ash");text(ctx,objective.slice(30,60),128,71,2,"ash");text(ctx,"LOCAL: "+(mission?MAPS[mission.map].name:"—"),128,81,2,"ghost");text(ctx,"↑ / ↓ TROCAR MISSÃO",128,91,2,"gold");text(ctx,"ANDAMENTO "+this.state.completedMain.length+"/10 + "+this.state.completedSide.length+"/6",128,101,2,"bone");text(ctx,"A: MARCAR  E: VOLTAR",128,110,2,"ghost");
     } else {
       text(ctx, "SALDO DISPONÍVEL", 128, 48, 5, "bone");
       ctx.fillStyle = PAL.plum; ctx.fillRect(82, 66, 92, 24);
       ctx.fillStyle = PAL.gold; ctx.fillRect(82, 66, 2, 24);
-      text(ctx, "R$ 10.000,00", 128, 73, 6, "gold");
-      text(ctx, "HISTÓRICO VAZIO", 128, 96, 4, "ash");
+      text(ctx,"R$ "+this.state.money.toLocaleString("pt-BR")+",00",128,73,5,"gold");text(ctx,"SUSPEITA "+this.state.suspicion+"% FAMÍLIA "+this.state.family+"%",128,96,2,"ash");
       text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
     }
   }
-}\n  private drawTalk(ctx: CanvasRenderingContext2D) { const m=this.currentMission(); ctx.fillStyle="rgba(8,7,16,.95)";ctx.fillRect(8,82,240,59);ctx.fillStyle=PAL.ghost;ctx.fillRect(8,82,240,2);text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,88,4,"gold","left",null);text(ctx,(m?.objective??"A conversa terminou.").slice(0,48),16,100,3,"bone","left",null);if(this.selectedMission===0&&this.state.introDone){const choices=["DISCRETO","FAMÍLIA","AGRESSIVO"];text(ctx,"RESPOSTA: "+choices[this.choice],16,111,3,"gold","left",null);text(ctx,"← / → ESCOLHER",16,119,2,"ash","left",null);}text(ctx,"ENTER / A: CONFIRMAR  ESC: VOLTAR",16,132,3,"ghost","left",null); }\n  private drawEnding(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(8,7,16,.96)";ctx.fillRect(12,38,232,69);ctx.fillStyle=PAL.gold;ctx.fillRect(12,38,232,2);text(ctx,this.ending??"",128,52,7,"gold");text(ctx,this.ending==="IMPÉRIO"?"O negócio atravessa fronteiras.":"A investigação revela o esquema.",128,70,3,"bone");text(ctx,"Final definido pelas suas escolhas.",128,83,3,"ash");text(ctx,"ENTER: CONTINUAR",128,96,3,"ghost");}\n
+}
+  private drawTalk(ctx:CanvasRenderingContext2D){const m=this.currentMission();ctx.fillStyle="rgba(8,7,16,.95)";ctx.fillRect(8,82,240,59);ctx.fillStyle=PAL.ghost;ctx.fillRect(8,82,240,2);text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,88,4,"gold","left",null);text(ctx,(m?.objective??"A conversa terminou.").slice(0,48),16,100,3,"bone","left",null);if(this.selectedMission===0&&this.state.introDone){const choices=["DISCRETO","FAMÍLIA","AGRESSIVO"];text(ctx,"RESPOSTA: "+choices[this.choice],16,111,3,"gold","left",null);text(ctx,"← / → ESCOLHER",16,119,2,"ash","left",null);}text(ctx,"ENTER / A: CONFIRMAR  ESC: VOLTAR",16,132,3,"ghost","left",null);}
+  private drawEnding(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(8,7,16,.96)";ctx.fillRect(12,38,232,69);ctx.fillStyle=PAL.gold;ctx.fillRect(12,38,232,2);text(ctx,this.ending??"",128,52,7,"gold");text(ctx,this.ending==="IMPÉRIO"?"O negócio atravessa fronteiras.":"A investigação revela o esquema.",128,70,3,"bone");text(ctx,"Final definido pelas suas escolhas.",128,83,3,"ash");text(ctx,"ENTER: CONTINUAR",128,96,3,"ghost");}
