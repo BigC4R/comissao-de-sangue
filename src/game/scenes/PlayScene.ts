@@ -265,9 +265,9 @@ export class PlayScene implements Scene {
     ctx.fillStyle=PAL.gold;ctx.fillRect(41,39,174,2);
     text(ctx,"PAUSADO",128,48,7,"gold");
     const rows=["CONTINUAR","VOLTAR AO MENU"];
-    rows.forEach((row,i)=>{const y=63+i*18,selected=i===this.pauseSelection;ctx.fillStyle=selected?PAL.moss:PAL.plum;ctx.fillRect(59,y,138,14);if(selected){ctx.fillStyle=PAL.gold;ctx.fillRect(59,y,2,14);}text(ctx,row,128,y+4,4,selected?"bone":"ash");});
-    text(ctx,"↑ / ↓ ESCOLHER  ENTER OK",128,95,3,"ghost");
-    text(ctx,"ESC: RETOMAR",128,104,3,"ghost");
+    rows.forEach((row,i)=>{const y=60+i*16,selected=i===this.pauseSelection;ctx.fillStyle=selected?PAL.moss:PAL.plum;ctx.fillRect(59,y,138,14);if(selected){ctx.fillStyle=PAL.gold;ctx.fillRect(59,y,2,14);}text(ctx,row,128,y+4,4,selected?"bone":"ash");});
+    text(ctx,"↑ / ↓ ESCOLHER  ENTER OK",128,93,2,"ghost");
+    text(ctx,"ESC: RETOMAR",128,102,2,"ghost");
   }
   private drawEnding(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(8,7,16,.96)";ctx.fillRect(12,38,232,69);ctx.fillStyle=PAL.gold;ctx.fillRect(12,38,232,2);text(ctx,this.ending??"",128,52,7,"gold");text(ctx,this.ending==="IMPÉRIO"?"O negócio atravessa fronteiras.":"A investigação revela o esquema.",128,70,3,"bone");text(ctx,"Final definido pelas suas escolhas.",128,83,3,"ash");text(ctx,"ENTER: CONTINUAR",128,96,3,"ghost");}
 }
