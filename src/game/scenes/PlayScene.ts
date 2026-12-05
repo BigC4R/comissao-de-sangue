@@ -3,6 +3,8 @@ import { drawDungeon, drawDungeonForeground } from "../dungeon";
 import type { Game } from "../engine";
 import { Input } from "../input";
 import { Player } from "../entities/Player";
+import { CHARACTERS } from "../characters/roster";
+import { chibiFrame } from "../characters/chibi";
 import { PAL } from "../palette";
 import { text } from "../text";
 import type { Scene } from "./Scene";
@@ -22,6 +24,8 @@ export class PlayScene implements Scene {
   private selectedApp = 0;
   private activeApp = -1;
   private selectedMission = 0;
+  private selectedContact = 0;
+  private callMessage = "";
   private cameraCanvas = document.createElement("canvas");
   private cameraPhoto: HTMLCanvasElement | null = null;
   private saveTimer=0;
@@ -61,6 +65,9 @@ export class PlayScene implements Scene {
     if (this.phoneOpen) {
       if (this.activeApp >= 0) {
         if (Input.justPressed("back")) this.activeApp = -1;
+        else if (this.activeApp === 1 && (Input.justPressed("up") || Input.justPressed("left"))) this.selectedContact=(this.selectedContact+Math.max(1,this.state.contacts.length)-1)%Math.max(1,this.state.contacts.length);
+        else if (this.activeApp === 1 && (Input.justPressed("down") || Input.justPressed("right"))) this.selectedContact=(this.selectedContact+1)%Math.max(1,this.state.contacts.length);
+        else if (this.activeApp === 1 && Input.justPressed("start")) { const contact=this.state.contacts[this.selectedContact]; this.callMessage="Chamando "+(contact??"contato")+"..."; if(contact)this.state.messages.unshift("Ligação iniciada para "+contact+"."); this.persist(); }
         else if (this.activeApp === 2 && (Input.justPressed("up") || Input.justPressed("left"))) this.selectedMission = (this.selectedMission + 6) % 7;
         else if (this.activeApp === 2 && (Input.justPressed("down") || Input.justPressed("right"))) this.selectedMission = (this.selectedMission + 1) % 7;
         else if (Input.justPressed("start")) {
@@ -129,7 +136,7 @@ export class PlayScene implements Scene {
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     const map=MAPS[this.state.map]; const scenery=SCENERIES.find(item=>item.id===map.sceneryId);
     if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeon(ctx,game.time); else scenery?.draw(ctx,game.time);
-    this.player.draw(ctx,game.time); if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeonForeground(ctx);
+    const target=this.currentMission(); const person=target?.contact==="Neide"?"vitima1":target?.contact==="Wendell"?"wendell":target?.contact==="Tchaco"?"seita":target?.contact?.includes("Delegada")?"policial":target?.contact==="Seu Osvaldo"?"dono":"vitima2"; const npc=CHARACTERS.find(c=>c.id===person); if(npc&&target&&this.state.map===target.map)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(game.time*2)),151,101);\n    this.player.draw(ctx,game.time); if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeonForeground(ctx);
     ctx.fillStyle=PAL.black;ctx.fillRect(2,2,Math.min(180,GAME_W-4),12);text(ctx,map.name,6,5,3,"bone","left",null);
     if (this.phoneOpen) this.drawPhone(ctx, game.time);
     else {
@@ -210,7 +217,7 @@ export class PlayScene implements Scene {
       text(ctx,"CONTATOS",128,43,5,"bone");this.state.contacts.slice(-5).forEach((name,i)=>text(ctx,"• "+name,86,55+i*8,4,"ash","left",null));
       text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
     } else if (this.activeApp === 2) {
-      const mission=this.currentMission();text(ctx,this.selectedMission===0?"MISSÃO PRINCIPAL":"MISSÃO SECUNDÁRIA",128,43,3,"gold");text(ctx,mission?.title.toUpperCase()??"CAMPANHA CONCLUÍDA",128,53,3,"bone");const objective=mission?.objective??"Escolha o final.";text(ctx,objective.slice(0,30),128,64,2,"ash");text(ctx,objective.slice(30,60),128,71,2,"ash");text(ctx,"LOCAL: "+(mission?MAPS[mission.map].name:"—"),128,81,2,"ghost");text(ctx,"↑ / ↓ TROCAR MISSÃO",128,91,2,"gold");text(ctx,"ANDAMENTO "+this.state.completedMain.length+"/10 + "+this.state.completedSide.length+"/6",128,101,2,"bone");text(ctx,"A: MARCAR  E: VOLTAR",128,110,2,"ghost");
+      const mission=this.currentMission();text(ctx,this.selectedMission===0?"MISSÃO PRINCIPAL":"MISSÃO SECUNDÁRIA",128,43,3,"gold");text(ctx,mission?.title.toUpperCase()??"CAMPANHA CONCLUÍDA",128,53,3,"bone");const objective=mission?.objective??"Escolha o final.";text(ctx,objective.slice(0,30),128,64,2,"ash");text(ctx,objective.slice(30,60),128,71,2,"ash");text(ctx,"LOCAL: "+(mission?MAPS[mission.map].name:"—"),128,81,2,"ghost");text(ctx,"↑ / ↓ TROCAR MISSÃO",128,91,2,"gold");text(ctx,"ANDAMENTO "+this.state.completedMain.length+"/10 + "+this.state.completedSide.length+"/6",128,101,2,"bone");text(ctx,"A: MARCAR  E: VOLTAR",128,108,2,"ghost");text(ctx,(this.state.messages[0]??"SEM NOVAS MENSAGENS").slice(0,38),128,116,2,"ash");
     } else {
       text(ctx, "SALDO DISPONÍVEL", 128, 48, 5, "bone");
       ctx.fillStyle = PAL.plum; ctx.fillRect(82, 66, 92, 24);
