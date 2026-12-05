@@ -218,7 +218,7 @@ export class PlayScene implements Scene {
         this.drawAppIcon(ctx, index, 80, y + 2, selected);
         text(ctx, app, 98, y + 4, 5, selected ? "bone" : "ash", "left", null);
       });
-      text(ctx, "A: ABRIR   E: FECHAR", 128, 108, 4, "ghost");
+      text(ctx, "A: ABRIR   P: FECHAR", 128, 108, 4, "ghost");
       return;
     }
 
@@ -236,7 +236,7 @@ export class PlayScene implements Scene {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(this.cameraPhoto ?? this.cameraCanvas, 80, 42, 96, 54);
       text(ctx, this.cameraPhoto ? "FOTO SALVA" : "VISOR DO CENÁRIO", 128, 102, 4, "bone");
-      text(ctx, "A: FOTOGRAFAR   E: FECHAR", 128, 111, 4, "ghost");
+      text(ctx, "A: FOTOGRAFAR   P: FECHAR", 128, 111, 4, "ghost");
     } else if (this.activeApp === 1) {
       text(ctx,"CONTATOS",128,43,5,"bone");this.state.contacts.slice(-5).forEach((name,i)=>text(ctx,(i===this.selectedContact?"▶ ":"• ")+name,86,53+i*8,3,i===this.selectedContact?"gold":"ash","left",null));text(ctx,this.callMessage||"↑ / ↓ ESCOLHER  A: LIGAR",128,101,2,"ghost");text(ctx,"P: VOLTAR",128,110,3,"ghost");
     } else if (this.activeApp === 2) {
@@ -246,7 +246,7 @@ export class PlayScene implements Scene {
       ctx.fillStyle = PAL.plum; ctx.fillRect(82, 66, 92, 24);
       ctx.fillStyle = PAL.gold; ctx.fillRect(82, 66, 2, 24);
       text(ctx,"R$ "+this.state.money.toLocaleString("pt-BR")+",00",128,73,5,"gold");text(ctx,"SUSPEITA "+this.state.suspicion+"% FAMÍLIA "+this.state.family+"%",128,96,2,"ash");
-      text(ctx, "E: VOLTAR", 128, 108, 5, "ghost");
+      text(ctx, "P: VOLTAR", 128, 108, 5, "ghost");
     }
   }
 
