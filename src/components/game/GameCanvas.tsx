@@ -110,7 +110,7 @@ export function GameCanvas() {
     let cancelled = false;
     // Carrega o motor só no navegador e espera a fonte pixelada.
     (async () => {
-      const [{ Game }, { DungeonScene }, { Input }] = await Promise.all([
+      const [{ Game }, { MainMenuScene }, { Input }] = await Promise.all([
         import("@/game/engine"),
         import("@/game/scenes/DungeonScene"),
         import("@/game/input"),
@@ -118,7 +118,7 @@ export function GameCanvas() {
       await document.fonts.load('16px "Press Start 2P"').catch(() => {});
       if (cancelled || !canvasRef.current) return;
       inputRef.current = Input;
-      const instance = new Game(canvasRef.current, new DungeonScene());
+      const instance = new Game(canvasRef.current, new MainMenuScene());
       instance.start();
       game = instance;
     })();
