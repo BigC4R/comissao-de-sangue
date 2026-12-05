@@ -1,24 +1,32 @@
 import type { Game } from "../engine";
+import { GAME_W } from "../config";
 import { drawDungeon } from "../dungeon";
 import { Input } from "../input";
 import { PAL } from "../palette";
 import { drawJordan } from "../entities/Player";
+import { CHARACTERS } from "../characters/roster";
+import { chibiFrame } from "../characters/chibi";
 import { text } from "../text";
 import type { Scene } from "./Scene";
 import { PlayScene } from "./PlayScene";
 
+const NEIDE = CHARACTERS.find((character) => character.id === "vitima1") ?? CHARACTERS[0]!;
+
 const PAGES = [
-  ["Vá atrás do fugitivo.", "Ele está por perto."],
-  ["Procure um homem branco,", "de camisa vermelha,"],
-  ["que esteja sem uma das", "mãos e com o braço"],
-  ["coberto de sangue.", "Mate-o e traga ele"],
-  ["para o matadouro, para", "fazer carne."],
-  ["Use a arma no seu", "inventário para isso."],
+  { speaker: "JORDAN", lines: ["Ai... quem me deu um", "desconto na cabeça?"] },
+  { speaker: "JORDAN", lines: ["A cliente sumiu. Levou", "o troco e o cartão."] },
+  { speaker: "SEU OSVALDO • TELEFONE", lines: ["Zero entregas hoje, Jordan.", "Vamos falar de resultado?"] },
+  { speaker: "JORDAN", lines: ["Ela fugiu, chefe. Sem", "uma das mãos. Não vai longe."] },
+  { speaker: "SEU OSVALDO", lines: ["Cliente que foge é lead", "que esfria. Traga-a."] },
+  { speaker: "NEIDE", lines: ["Fechei seus livros por", "cinco anos. Sei quem compra."] },
+  { speaker: "NEIDE", lines: ["Eu não vou contar nada.", "Vou vender a informação."] },
+  { speaker: "OBJETIVO", lines: ["Siga o rastro até", "Santo Antônio. Encontre Neide."] },
 ] as const;
 
 export class DialogueScene implements Scene {
   private page = 0;
   private elapsed = 0;
+
   update(dt: number, game: Game) {
     this.elapsed += dt;
     if (this.elapsed < 0.25 || !Input.justPressed("start")) return;
@@ -26,17 +34,27 @@ export class DialogueScene implements Scene {
     this.elapsed = 0;
     if (this.page >= PAGES.length) game.setScene(new PlayScene());
   }
+
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     drawDungeon(ctx, game.time);
-    drawJordan(ctx, 182, 70, game.time);
+    drawJordan(ctx, 182, 69, game.time);
+    const current = PAGES[this.page];
+    if (current?.speaker === "NEIDE") {
+      // A lembrança surge como silhueta; o ferimento nunca é mostrado.
+      ctx.fillStyle = "rgba(11, 10, 18, .62)";
+      ctx.fillRect(48, 60, 34, 34);
+      ctx.globalAlpha = 0.88;
+      ctx.drawImage(chibiFrame(NEIDE, "down", "idle", Math.floor(game.time * 2)), 56, 65);
+      ctx.globalAlpha = 1;
+    }
 
-    // Painel mais alto e fonte maior para a leitura em telas pequenas.
-    ctx.fillStyle = PAL.ash; ctx.fillRect(6, 94, 244, 48);
-    ctx.fillStyle = PAL.black; ctx.fillRect(8, 96, 240, 44);
-    ctx.fillStyle = PAL.plum; ctx.fillRect(12, 99, 80, 12);
-    text(ctx, "OBJETIVO", 14, 100, 8, "gold", "left", "black");
-    const lines = PAGES[this.page];
-    lines?.forEach((line, index) => text(ctx, line, 14, 114 + index * 10, 8, "bone", "left", "black"));
-    text(ctx, "A: CONTINUAR", 238, 134, 5, "ghost", "right", "black");
+    ctx.fillStyle = PAL.ash; ctx.fillRect(6, 91, 244, 51);
+    ctx.fillStyle = PAL.black; ctx.fillRect(8, 93, 240, 47);
+    ctx.fillStyle = PAL.plum; ctx.fillRect(12, 97, 232, 10);
+    text(ctx, current?.speaker ?? "", 17, 98, 5, "gold", "left", null);
+    current?.lines.forEach((line, index) =>
+      text(ctx, line, 16, 112 + index * 10, 5, "bone", "left", null),
+    );
+    text(ctx, "ENTER / A: CONTINUAR", GAME_W - 12, 132, 4, "ghost", "right", null);
   }
 }
