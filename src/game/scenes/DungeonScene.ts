@@ -7,12 +7,14 @@ import { Sprites } from "../sprites";
 import { drawJordan } from "../entities/Player";
 import type { Scene } from "./Scene";
 import { TitleScene } from "./TitleScene";
+import { playMusic } from "../music";
 
 export class DungeonScene implements Scene {
   private struck = false;
   private blackout = 0;
 
   update(dt: number, game: Game) {
+    playMusic("dungeon");
     if (!this.struck && Input.justPressed("start")) this.struck = true;
     if (this.struck) {
       this.blackout += dt;
