@@ -112,7 +112,7 @@ export function GameCanvas() {
     (async () => {
       const [{ Game }, { MainMenuScene }, { Input }] = await Promise.all([
         import("@/game/engine"),
-        import("@/game/scenes/DungeonScene"),
+        import("@/game/scenes/MainMenuScene"),
         import("@/game/input"),
       ]);
       await document.fonts.load('16px "Press Start 2P"').catch(() => {});
