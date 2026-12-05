@@ -136,7 +136,8 @@ export class PlayScene implements Scene {
   draw(ctx: CanvasRenderingContext2D, game: Game) {
     const map=MAPS[this.state.map]; const scenery=SCENERIES.find(item=>item.id===map.sceneryId);
     if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeon(ctx,game.time); else scenery?.draw(ctx,game.time);
-    const target=this.currentMission(); const person=target?.contact==="Neide"?"vitima1":target?.contact==="Wendell"?"wendell":target?.contact==="Tchaco"?"seita":target?.contact?.includes("Delegada")?"policial":target?.contact==="Seu Osvaldo"?"dono":"vitima2"; const npc=CHARACTERS.find(c=>c.id===person); if(npc&&target&&this.state.map===target.map)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(game.time*2)),151,101);\n    this.player.draw(ctx,game.time); if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeonForeground(ctx);
+    const target=this.currentMission(); const person=target?.contact==="Neide"?"vitima1":target?.contact==="Wendell"?"wendell":target?.contact==="Tchaco"?"seita":target?.contact?.includes("Delegada")?"policial":target?.contact==="Seu Osvaldo"?"dono":"vitima2"; const npc=CHARACTERS.find(c=>c.id===person); if(npc&&target&&this.state.map===target.map)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(game.time*2)),151,101);
+    this.player.draw(ctx,game.time); if(this.state.map==="bom-jesus"&&!this.state.introDone) drawDungeonForeground(ctx);
     ctx.fillStyle=PAL.black;ctx.fillRect(2,2,Math.min(180,GAME_W-4),12);text(ctx,map.name,6,5,3,"bone","left",null);
     if (this.phoneOpen) this.drawPhone(ctx, game.time);
     else {
