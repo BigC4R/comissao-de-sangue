@@ -159,7 +159,7 @@ export class MainMenuScene implements Scene {
   private activate(game: Game) {
     if (this.page === "main") {
       if (this.selected === 0) this.page = "play";
-      else if (this.selected === 1) this.page = "options";
+      else if (this.selected === 1) { this.page = "options"; this.selected = 0; this.optionSection = -1; }
       else if (this.selected === 2) this.page = "credits";
       else { this.page = "exit"; if (typeof window !== "undefined") window.close(); }
       return;
@@ -175,7 +175,7 @@ export class MainMenuScene implements Scene {
   private optionRows(): {label:string;value:string;adjust?:(dir:number)=>void;activate?:()=>void}[] {
     const s=getSettings(),pct=(v:number)=>Math.round(v)+"%";
     const range=(key:"masterVolume"|"musicVolume"|"sfxVolume"|"touchSensitivity",label:string,step=5)=>({label,value:pct(s[key]),adjust:(dir:number)=>updateSettings({[key]:Math.max(0,Math.min(100,s[key]+step*dir))})});
-    const toggle=(label:string,key:keyof GameSettings)=>({label,value:s[key]?"ATIVO":"DESATIVADO",activate:()=>updateSettings({[key]:!s[key]} as Partial<GameSettings>)});
+    const toggle=(label:string,key:"scanlines"|"screenShake"|"dynamicLighting"|"muteOnBlur"|"highContrast"|"reduceFlashes"|"pixelPerfectCamera")=>({label,value:s[key]?"ATIVO":"DESATIVADO",activate:()=>updateSettings({[key]:!s[key]} as Partial<GameSettings>)});
     if(this.optionSection===0)return [
       {label:"MODO DE TELA",value:document.fullscreenElement?"TELA CHEIA":"JANELA",activate:()=>{if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});else void document.documentElement.requestFullscreen?.().catch(()=>{});}},
       {label:"ESCALA DA JANELA",value:s.integerScale?"INTEIRA":"AJUSTAR",activate:()=>updateSettings({integerScale:!s.integerScale})},
