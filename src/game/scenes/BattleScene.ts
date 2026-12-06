@@ -8,6 +8,7 @@ import { chibiFrame } from "../characters/chibi";
 import { saveCampaign, type CampaignSave } from "../campaign";
 import { playMusic } from "../music";
 import { getSettings } from "../settings";
+import { playSfx } from "../sfx";
 import type { Scene } from "./Scene";
 
 type Mode="menu"|"persuadir"|"item"|"dodge"|"result";
@@ -59,6 +60,7 @@ export class BattleScene implements Scene {
     if(Input.justPressed("back")){if(this.opponent.boss)return;if(this.mode==="menu"){this.mode="result";this.result="NEGOCIAÇÃO ENCERRADA";}else{this.mode="menu";this.choice=0;this.subChoice=0;}return;}
     const previous=Input.justPressed("up")||Input.justPressed("left");
     const next=Input.justPressed("down")||Input.justPressed("right");
+    if(previous||next)playSfx("navigate");
     if(this.mode==="menu"){
       const max=this.opponent.boss?2:3;
       if(previous)this.choice=Math.max(0,this.choice-1);
@@ -102,7 +104,7 @@ export class BattleScene implements Scene {
     if(!game)return;
   }
   private closeDeal(){if(this.opponent.boss&&this.phase<this.opponent.phases){this.phase++;this.interest=18;this.irritation=14;this.observed=false;this.phaseMessage="FASE "+this.phase+" • "+this.opponent.name+" muda de estratégia";this.mode="menu";this.choice=0;this.subChoice=0;return;}this.save.money+=this.opponent.boss?500:150;if(this.opponent.completionMark&&!this.save.messages.includes(this.opponent.completionMark))this.save.messages.unshift(this.opponent.completionMark);this.finish("VENDA FECHADA!");}
-  private finish(message:string){this.mode="result";this.result=message;saveCampaign(this.save);}
+  private finish(message:string){playSfx(message.includes("PERDEU")||message.includes("ENCERRADA")?"fail":"success");this.mode="result";this.result=message;saveCampaign(this.save);}
   draw(ctx:CanvasRenderingContext2D,game:Game){
     const settings=getSettings();ctx.save();if(settings.screenShake&&!settings.reduceFlashes&&this.hitFlash>0)ctx.translate(Math.sin(game.time*110)*1.5,0);
     ctx.fillStyle="#0b0912";ctx.fillRect(0,0,GAME_W,GAME_H);
