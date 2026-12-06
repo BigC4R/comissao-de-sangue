@@ -38,7 +38,7 @@ export class PlayScene implements Scene {
   private saveTimer=0;
   private cameraX=0;
   private fadeTimer=0;
-  private readonly transitionDuration=.9;
+  private readonly transitionDuration=.54;
   private pendingMap: CampaignSave["map"] | null=null;
   private entrySide: "left"|"right"="left";
   private bagOpen=false;
@@ -55,7 +55,7 @@ export class PlayScene implements Scene {
   update(dt: number, game: Game) {
     playMusic(this.state.suspicion > 65 ? "creepy" : "dungeon");
     this.saveTimer+=dt; if(this.saveTimer>=3){this.persist();this.saveTimer=0;}
-    if(this.fadeTimer>0){this.fadeTimer=Math.max(0,this.fadeTimer-dt);if(this.pendingMap&&this.fadeTimer<=this.transitionDuration/2){this.state.map=this.pendingMap;this.player.x=this.entrySide==="left"?1:WORLD_WIDTH-FRAME_W-1;this.player.y=101;this.cameraX=this.entrySide==="left"?0:WORLD_WIDTH-GAME_W;this.state.x=this.player.x;this.state.y=this.player.y;this.state.timeOfDay=this.state.map==="ufv"||this.state.map==="cenac"?"dia":this.state.map==="santa-rita"||this.state.map==="onibus"?"fim-de-tarde":this.state.map==="fundao"?"anoitecer":"noite";this.pendingMap=null;this.persist();}if(this.fadeTimer===0)return;}
+    if(this.fadeTimer>0){this.fadeTimer=Math.max(0,this.fadeTimer-dt);if(this.pendingMap&&this.fadeTimer<=this.transitionDuration/2){this.state.map=this.pendingMap;this.player.x=this.entrySide==="left"?12:WORLD_WIDTH-FRAME_W-12;this.player.y=101;this.cameraX=this.entrySide==="left"?0:WORLD_WIDTH-GAME_W;this.state.x=this.player.x;this.state.y=this.player.y;this.state.timeOfDay=this.state.map==="ufv"||this.state.map==="cenac"?"dia":this.state.map==="santa-rita"||this.state.map==="onibus"?"fim-de-tarde":this.state.map==="fundao"?"anoitecer":"noite";this.pendingMap=null;this.persist();}if(this.fadeTimer===0)return;}
     if (Input.justPressed("phone") && !this.pauseOpen) {
       this.phoneOpen = !this.phoneOpen;
       this.activeApp = -1;
@@ -193,7 +193,7 @@ export class PlayScene implements Scene {
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"E: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],7,130,3,"gold","left",null);}
     }
     if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
-    if(this.fadeTimer>0){const half=this.transitionDuration/2;const alpha=this.fadeTimer>half?(this.transitionDuration-this.fadeTimer)/half:this.fadeTimer/half;ctx.fillStyle="rgba(5,4,11,"+Math.max(0,Math.min(1,alpha))+")";ctx.fillRect(0,0,GAME_W,GAME_H);}
+    if(this.fadeTimer>0){const half=this.transitionDuration/2;const progress=this.fadeTimer>half?(this.transitionDuration-this.fadeTimer)/half:this.fadeTimer/half;const eased=progress*progress*(3-2*progress);ctx.fillStyle="rgba(5,4,11,"+Math.max(0,Math.min(1,eased))+")";ctx.fillRect(0,0,GAME_W,GAME_H);}
   }
 
   private drawAppIcon(ctx: CanvasRenderingContext2D, index: number, x: number, y: number, selected: boolean) {
