@@ -15,6 +15,8 @@ export const MAP_COLLISIONS: Record<MapId, WorldRect[]> = {
   "santo-antonio": [{x:24,y:99,width:2,height:13},{x:98,y:99,width:2,height:13},{x:196,y:99,width:12,height:13}],
   "cenac": [{x:80,y:99,width:5,height:13},{x:144,y:99,width:5,height:13}],
   "onibus": [{x:48,y:101,width:26,height:11},{x:150,y:101,width:26,height:11}],
+  "centro": [],
+  "quatro-pilastras": [],
 };
 
 export const MAP_EXITS: Partial<Record<MapId,{left?:MapId;right?:MapId}>> = {
@@ -25,6 +27,8 @@ export const MAP_EXITS: Partial<Record<MapId,{left?:MapId;right?:MapId}>> = {
   "fundao": {left:"santa-rita",right:"santa-rita"},
   "cenac": {left:"ufv",right:"ufv"},
   "onibus": {left:"santa-rita",right:"santa-rita"},
+  "centro": {left:"santa-rita",right:"santa-rita"},
+  "quatro-pilastras": {left:"ufv",right:"ufv"},
 };
 
 export function canOccupy(map:MapId,x:number,y:number,frameWidth:number,frameHeight:number) {
