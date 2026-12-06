@@ -64,7 +64,7 @@ export class PlayScene implements Scene {
     if(Input.justPressed("inventory")){if(this.bagOpen)this.bagOpen=false;else if(!this.phoneOpen&&!this.pauseOpen&&!this.talking&&!this.ending)this.bagOpen=true;return;}
     if(this.bagOpen){if(Input.justPressed("back"))this.bagOpen=false;return;}
     const pointer = Input.takePointer();
-    if (pointer && !this.phoneOpen && !this.bagOpen && !this.pauseOpen && !this.talking && !this.ending && pointer.x >= 193 && pointer.y <= 18) {
+    if (pointer && !this.phoneOpen && !this.bagOpen && !this.pauseOpen && !this.talking && !this.ending && pointer.x >= 176 && pointer.x <= 254 && pointer.y <= 23) {
       this.phoneOpen = true;
       this.activeApp = -1;
       return;
@@ -222,9 +222,11 @@ export class PlayScene implements Scene {
     ctx.fillStyle=PAL.black;ctx.fillRect(2,2,Math.min(180,GAME_W-4),12);text(ctx,this.state.map==="santo-antonio"?"CANTINHO DO CÉU":this.state.map==="bom-jesus"?"BJ":map.name,6,5,3,"bone","left",null);
     if (this.phoneOpen) this.drawPhone(ctx, game.time);
     else {
-      ctx.fillStyle = PAL.black; ctx.fillRect(195, 4, 56, 14);
-      ctx.fillStyle = PAL.ash; ctx.fillRect(193, 2, 56, 14);
-      text(ctx, "E: TEL", 221, 6, 3, "black", "center", null);
+      ctx.fillStyle = PAL.black; ctx.fillRect(177, 5, 77, 18);
+      ctx.fillStyle = PAL.plum; ctx.fillRect(175, 3, 77, 18);
+      ctx.fillStyle = PAL.gold; ctx.fillRect(175, 3, 77, 1); ctx.fillRect(175, 20, 77, 1);
+      ctx.fillStyle = PAL.moss; ctx.fillRect(177, 5, 73, 14);
+      text(ctx, "E  CELULAR", 213, 9, 6, "bone", "center", null);
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"F: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],7,130,3,"gold","left",null);}
     }
     if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
