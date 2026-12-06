@@ -31,4 +31,13 @@ export const CHARACTERS: CharSpec[] = [
     top: C.navy, bottom: C.navy, shoes: C.outline, cap: C.navy, badge: true },
   { id: "benicio", name: "IRMÃO BENÍCIO", skin: C.skinDark, hair: C.hairGray, hairStyle: "bald", top: C.robe, bottom: C.robe, shoes: C.outline, hood: C.robeDark, beard: C.hairGray },
   { id: "professora", name: "PROFESSORA", skin: C.skinLight, hair: C.hairBrown, hairStyle: "long", top: C.white, bottom: C.navy, shoes: C.outline },
+  { id: "sonia", name: "PROFª SÔNIA", skin: C.skinLight, hair: C.hairBrown, hairStyle: "bun", top: "#e0d7b9", bottom: "#385877", shoes: C.outline },
+  { id: "bia", name: "BIA", skin: C.skinMid, hair: C.hairBlack, hairStyle: "short", top: "#4c8a7a", bottom: C.jeans, shoes: C.white },
+  { id: "tchaco", name: "TCHACO", skin: C.skinDark, hair: C.hairBlack, hairStyle: "short", top: "#a27443", bottom: "#3a3033", shoes: C.outline, hood: "#42364c" },
+  { id: "tiao", name: "TIÃO", skin: C.skinDark, hair: C.hairGray, hairStyle: "bald", top: "#406a54", bottom: C.brown, shoes: C.outline, beard: C.hairGray },
+  { id: "dona-fia", name: "DONA FIA", skin: C.skinDark, hair: C.hairGray, hairStyle: "bun", top: "#b16656", bottom: C.navy, shoes: C.outline },
+  { id: "betao", name: "BETÃO", skin: C.skinMid, hair: C.hairBlack, hairStyle: "spiky", top: "#80523f", bottom: C.jeans, shoes: C.outline },
+  { id: "medeiros", name: "MEDEIROS", skin: C.skinLight, hair: C.hairGray, hairStyle: "short", top: "#4d5144", bottom: C.gray, shoes: C.outline, beard: C.hairGray },
+  { id: "marlene", name: "MARLENE", skin: C.skinMid, hair: C.hairBrown, hairStyle: "long", top: C.pink, bottom: C.navy, shoes: C.outline },
+  { id: "seu-ze", name: "SEU ZÉ", skin: C.skinDark, hair: C.hairGray, hairStyle: "bald", top: "#b28248", bottom: C.brown, shoes: C.outline, beard: C.hairGray },
 ];
