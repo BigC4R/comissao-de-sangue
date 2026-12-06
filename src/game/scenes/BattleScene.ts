@@ -7,6 +7,7 @@ import { CHARACTERS } from "../characters/roster";
 import { chibiFrame } from "../characters/chibi";
 import { saveCampaign, type CampaignSave } from "../campaign";
 import { playMusic } from "../music";
+import { getSettings } from "../settings";
 import type { Scene } from "./Scene";
 
 type Mode="menu"|"persuadir"|"item"|"dodge"|"result";
@@ -103,6 +104,7 @@ export class BattleScene implements Scene {
   private closeDeal(){if(this.opponent.boss&&this.phase<this.opponent.phases){this.phase++;this.interest=18;this.irritation=14;this.observed=false;this.phaseMessage="FASE "+this.phase+" • "+this.opponent.name+" muda de estratégia";this.mode="menu";this.choice=0;this.subChoice=0;return;}this.save.money+=this.opponent.boss?500:150;if(this.opponent.completionMark&&!this.save.messages.includes(this.opponent.completionMark))this.save.messages.unshift(this.opponent.completionMark);this.finish("VENDA FECHADA!");}
   private finish(message:string){this.mode="result";this.result=message;saveCampaign(this.save);}
   draw(ctx:CanvasRenderingContext2D,game:Game){
+    const settings=getSettings();ctx.save();if(settings.screenShake&&!settings.reduceFlashes&&this.hitFlash>0)ctx.translate(Math.sin(game.time*110)*1.5,0);
     ctx.fillStyle="#0b0912";ctx.fillRect(0,0,GAME_W,GAME_H);
     ctx.fillStyle="#211a2b";ctx.fillRect(0,0,GAME_W,70);ctx.fillStyle="#392b38";ctx.fillRect(0,67,GAME_W,3);
     for(let i=0;i<9;i++){ctx.fillStyle=i%2?"#30273a":"#271f30";ctx.fillRect(i*31,22+(i%3)*9,24,43);}
@@ -114,7 +116,7 @@ export class BattleScene implements Scene {
       ctx.fillStyle="#d5c4a3";ctx.fillRect(80,66,96,52);ctx.fillStyle="#111019";ctx.fillRect(83,69,90,46);
       ctx.strokeStyle="#8d8995";ctx.lineWidth=1;ctx.strokeRect(83.5,69.5,89,45);
       for(const b of this.bullets){ctx.fillStyle="#d8d0e4";ctx.fillRect(Math.round(b.x-2),Math.round(b.y-2),5,5);ctx.fillStyle="#786b88";ctx.fillRect(Math.round(b.x-1),Math.round(b.y-1),2,2);}
-      ctx.fillStyle=this.hitFlash>0?"#f4b6a6":"#f4d678";ctx.fillRect(this.px-3,this.py-3,6,6);ctx.fillStyle="#322c39";ctx.fillRect(this.px-1,this.py-1,2,2);
+      ctx.fillStyle=this.hitFlash>0&&!settings.reduceFlashes?"#f4b6a6":"#f4d678";ctx.fillRect(this.px-3,this.py-3,6,6);ctx.fillStyle="#322c39";ctx.fillRect(this.px-1,this.py-1,2,2);
       text(ctx,"DESVIE DAS OBJEÇÕES!  ← ↑ ↓ →",128,123,3,"bone");
     }else{
       ctx.fillStyle="#09080f";ctx.fillRect(8,67,240,37);ctx.fillStyle="#8d8995";ctx.fillRect(8,67,240,2);
@@ -136,5 +138,6 @@ export class BattleScene implements Scene {
     ctx.fillStyle="#777280";ctx.fillRect(14,132,78,4);ctx.fillStyle="#27232c";ctx.fillRect(15,133,76,2);ctx.fillStyle="#e9c45e";ctx.fillRect(15,133,Math.floor(76*this.patience/100),2);
     text(ctx,"PACIÊNCIA "+this.patience+"/100",103,131,3,"bone","left",null);
     if(this.transition>0){ctx.fillStyle="rgba(5,4,12,"+Math.min(1,this.transition*2.3)+")";ctx.fillRect(0,0,GAME_W,GAME_H);}
+    ctx.restore();
   }
 }
