@@ -9,7 +9,7 @@ import { saveCampaign, type CampaignSave } from "../campaign";
 import type { Scene } from "./Scene";
 
 type Mode="menu"|"persuadir"|"item"|"dodge"|"result";
-export type BattleOpponent={name:string;spriteId:string;boss:boolean;phases:number;question?:string;responses?:string[]};
+export type BattleOpponent={name:string;spriteId:string;boss:boolean;phases:number;question?:string;responses?:string[];completionMark?:string};
 const ACTIONS=["PERSUADIR","ITEM","ENROLAR","FUGIR"];
 const DEFAULT_RESPONSES=["ELOGIAR","OFERECER DESCONTO","OBSERVAR"];
 export class BattleScene implements Scene {
@@ -72,7 +72,7 @@ export class BattleScene implements Scene {
     const n=(fast?8:5)+(this.phase-1)*2;for(let i=0;i<n;i++){const side=i%2===0?88:168;this.bullets.push({x:side,y:72+(i%3)*12,vx:(this.px-side)*(fast?.52:.38),vy:fast?((i%2)?28:-18):((i%2)?18:-10)});}
     if(!game)return;
   }
-  private closeDeal(){if(this.opponent.boss&&this.phase<this.opponent.phases){this.phase++;this.interest=18;this.irritation=14;this.observed=false;this.phaseMessage="FASE "+this.phase+" • "+this.opponent.name+" muda de estratégia";this.mode="menu";this.choice=0;return;}this.save.money+=this.opponent.boss?500:150;this.finish("VENDA FECHADA!");}
+  private closeDeal(){if(this.opponent.boss&&this.phase<this.opponent.phases){this.phase++;this.interest=18;this.irritation=14;this.observed=false;this.phaseMessage="FASE "+this.phase+" • "+this.opponent.name+" muda de estratégia";this.mode="menu";this.choice=0;return;}this.save.money+=this.opponent.boss?500:150;if(this.opponent.completionMark&&!this.save.messages.includes(this.opponent.completionMark))this.save.messages.unshift(this.opponent.completionMark);this.finish("VENDA FECHADA!");}
   private finish(message:string){this.mode="result";this.result=message;saveCampaign(this.save);}
   draw(ctx:CanvasRenderingContext2D,game:Game){
     ctx.fillStyle="#0b0912";ctx.fillRect(0,0,GAME_W,GAME_H);
