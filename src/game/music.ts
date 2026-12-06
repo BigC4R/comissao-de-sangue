@@ -11,6 +11,24 @@ let audio: HTMLAudioElement | null = null;
 let current: MusicId | null = null;
 let volume = 0.55;
 let muted = false;
+let playbackListenersAttached = false;
+function clearPlaybackListeners() {
+  if (!playbackListenersAttached || typeof window === "undefined") return;
+  window.removeEventListener("pointerdown", resumeAudio);
+  window.removeEventListener("keydown", resumeAudio);
+  playbackListenersAttached = false;
+}
+function scheduleResume() {
+  if (typeof window === "undefined" || playbackListenersAttached) return;
+  window.addEventListener("pointerdown", resumeAudio);
+  window.addEventListener("keydown", resumeAudio);
+  playbackListenersAttached = true;
+}
+function resumeAudio() {
+  if (!audio) return;
+  const currentAudio = audio;
+  void currentAudio.play().then(() => { if (audio === currentAudio) clearPlaybackListeners(); }).catch(() => {});
+}
 export function setMusicVolume(value: number) {
   volume = Math.max(0, Math.min(1, value));
   if (audio) audio.volume = muted ? 0 : volume;
@@ -21,8 +39,9 @@ export function toggleMusicMute() {
   return muted;
 }
 export function isMusicMuted() { return muted; }
+export function getMusicVolume() { return volume; }
 export function playMusic(id: MusicId) {
-  if (current === id) return;
+  if (current === id) { if (audio?.paused) scheduleResume(); return; }
   const track = MUSIC_TRACKS.find((item) => item.id === id);
   if (!track) return;
   audio?.pause();
@@ -30,6 +49,7 @@ export function playMusic(id: MusicId) {
   audio.loop = true;
   audio.volume = muted ? 0 : volume;
   current = id;
-  void audio.play().catch(() => {});
+  const currentAudio = audio;
+  void currentAudio.play().then(() => clearPlaybackListeners()).catch(() => scheduleResume());
 }
-export function stopMusic() { audio?.pause(); audio = null; current = null; }
+export function stopMusic() { audio?.pause(); clearPlaybackListeners(); audio = null; current = null; }
