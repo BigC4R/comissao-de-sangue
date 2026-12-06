@@ -142,7 +142,7 @@ export class MainMenuScene implements Scene {
       if (this.selected === 0) this.page = "play";
       else if (this.selected === 1) this.page = "options";
       else if (this.selected === 2) this.page = "credits";
-      else this.page = "exit";
+      else { this.page = "exit"; if (typeof window !== "undefined") window.close(); }
       return;
     }
     if (this.page === "play") {
