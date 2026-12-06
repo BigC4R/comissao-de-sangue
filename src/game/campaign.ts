@@ -1,3 +1,5 @@
+import { GAME_H, GAME_W } from "./config";
+
 export type MapId = "bom-jesus" | "ufv" | "santa-rita" | "fundao" | "santo-antonio" | "cenac" | "onibus";
 export type Mission = { title: string; map: MapId; objective: string; contact: string; reward: number; dialogue?: string; responseOptions?: string[]; };
 export const MAIN_MISSIONS: Mission[] = [
@@ -40,7 +42,43 @@ export function freshSave(): CampaignSave {
   return {version:1, started:true, mainIndex:-1, introDone:false, map:"bom-jesus", money:10000, suspicion:0, family:100, completedSide:[], completedMain:[], choices:{}, inventory:[], contacts:["Seu Osvaldo","Marlene"], messages:["Seu Osvaldo: Hoje precisamos conversar sobre as entregas."], x:113,y:101,timeOfDay:"noite"};
 }
 export function loadSave(): CampaignSave | null {
-  try { const value = localStorage.getItem(KEY); if (!value) return null; const parsed = JSON.parse(value) as CampaignSave; return parsed.version === 1 ? parsed : null; } catch { return null; }
+  try {
+    const value = localStorage.getItem(KEY);
+    if (!value) return null;
+    const parsed = JSON.parse(value) as Partial<CampaignSave>;
+    if (parsed.version !== 1) return null;
+    const defaults = freshSave();
+    const map = typeof parsed.map === "string" && Object.prototype.hasOwnProperty.call(MAPS, parsed.map) ? parsed.map as MapId : defaults.map;
+    const times = ["manha", "dia", "fim-de-tarde", "anoitecer", "noite", "madrugada"] as const;
+    const timeOfDay = times.includes(parsed.timeOfDay as typeof times[number]) ? parsed.timeOfDay as CampaignSave["timeOfDay"] : defaults.timeOfDay;
+    const stringList = (items: unknown) => Array.isArray(items) ? items.filter((item): item is string => typeof item === "string") : [];
+    const choices = parsed.choices && typeof parsed.choices === "object" && !Array.isArray(parsed.choices)
+      ? Object.fromEntries(Object.entries(parsed.choices).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
+      : {};
+    const numeric = (value: unknown, fallback: number) => typeof value === "number" && Number.isFinite(value) ? value : fallback;
+    return {
+      ...defaults,
+      ...parsed,
+      version: 1,
+      started: typeof parsed.started === "boolean" ? parsed.started : defaults.started,
+      map,
+      mainIndex: Math.max(-1, Math.min(MAIN_MISSIONS.length, Math.trunc(numeric(parsed.mainIndex, defaults.mainIndex)))),
+      completedSide: stringList(parsed.completedSide),
+      completedMain: stringList(parsed.completedMain),
+      choices,
+      inventory: stringList(parsed.inventory),
+      contacts: stringList(parsed.contacts),
+      messages: stringList(parsed.messages),
+      money: Math.max(0, numeric(parsed.money, defaults.money)),
+      suspicion: Math.max(0, Math.min(100, numeric(parsed.suspicion, defaults.suspicion))),
+      family: Math.max(0, Math.min(100, numeric(parsed.family, defaults.family))),
+      x: Math.max(0, Math.min(GAME_W * 3 - 16, numeric(parsed.x, defaults.x))),
+      y: Math.max(98, Math.min(GAME_H - 16, numeric(parsed.y, defaults.y))),
+      timeOfDay,
+    };
+  } catch {
+    return null;
+  }
 }
 export function saveCampaign(state: CampaignSave) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* armazenamento indisponível */ } }
 export function resetCampaign() { const state=freshSave(); saveCampaign(state); return state; }
