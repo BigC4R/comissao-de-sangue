@@ -13,7 +13,7 @@ export function text(
   _shadow: PalKey | null = null,
 ) {
   // A clean screen font keeps small Portuguese labels readable at game scale.
-  const readableSize = Math.max(7, size);
+  const readableSize = Math.max(8, size);
   ctx.font = `700 ${readableSize}px ${FONT}`;
   ctx.textAlign = align;
   ctx.textBaseline = "top";
