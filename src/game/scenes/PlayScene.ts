@@ -184,9 +184,11 @@ export class PlayScene implements Scene {
     if(this.player.x>=WORLD_WIDTH-FRAME_W-1&&exits?.right){this.beginTransition(exits.right,"left",game);return;}
     if(this.player.x<=1&&exits?.left){this.beginTransition(exits.left,"right",game);return;}
     const localX=this.player.x%GAME_W;
-    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y<=98&&Input.held("up")){if(this.state.completedMain.length>=2)this.beginTransition("fundao","left",game);else if(!this.state.messages.includes("A passagem para o Fundão ainda está fechada."))this.state.messages.unshift("A passagem para o Fundão ainda está fechada.");return;}
+    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y<=106&&(Input.held("up")||Input.justPressed("interact"))){this.beginTransition("fundao","left",game);return;}
+    if(this.state.map==="santa-rita"&&localX>=205&&localX<=240&&this.player.y<=110&&Input.justPressed("interact")){this.beginTransition("centro","left",game);return;}
     if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y>=GAME_H-FRAME_H&&Input.held("down")){this.beginTransition("onibus","left",game);return;}
-    if(this.state.map==="ufv"&&localX>=168&&localX<=190&&this.player.y<=98&&Input.held("up")){this.beginTransition("cenac","left",game);return;}
+    if(this.state.map==="ufv"&&localX>=168&&localX<=190&&this.player.y<=106&&(Input.held("up")||Input.justPressed("interact"))){this.beginTransition("cenac","left",game);return;}
+    if(this.state.map==="ufv"&&localX>=22&&localX<=48&&this.player.y<=110&&Input.justPressed("interact")){this.beginTransition("quatro-pilastras","left",game);return;}
     this.state.x=this.player.x; this.state.y=this.player.y; this.updateCamera(dt);
   }
 
@@ -231,6 +233,9 @@ export class PlayScene implements Scene {
       ctx.fillStyle = PAL.moss; ctx.fillRect(177, 5, 73, 14);
       text(ctx, "E  CELULAR", 213, 9, 6, "bone", "center", null);
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"F: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],7,130,3,"gold","left",null);}
+      const localX=this.player.x%GAME_W;
+      const route=this.state.map==="santa-rita"&&localX>=130&&localX<=170?"↑ / E: ESTRADA DO FUNDÃO":this.state.map==="santa-rita"&&localX>=205&&localX<=240?"E: PRAÇA SILVIANO BRANDÃO":this.state.map==="ufv"&&localX>=18&&localX<=52?"E: QUATRO PILASTRAS":null;
+      if(route){ctx.fillStyle=PAL.black;ctx.fillRect(4,112,Math.min(200,GAME_W-8),10);text(ctx,route,8,115,2,"bone","left",null);}
     }
     if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
     if(this.fadeTimer>0){const half=this.transitionDuration/2;const progress=this.fadeTimer>half?(this.transitionDuration-this.fadeTimer)/half:this.fadeTimer/half;const eased=progress*progress*(3-2*progress);ctx.fillStyle="rgba(5,4,11,"+Math.max(0,Math.min(1,eased))+")";ctx.fillRect(0,0,GAME_W,GAME_H);}
