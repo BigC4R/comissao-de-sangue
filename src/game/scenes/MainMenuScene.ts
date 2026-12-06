@@ -6,6 +6,7 @@ import { text } from "../text";
 import { playMusic, MUSIC_TRACKS } from "../music";
 import { getSettings, updateSettings, keyName } from "../settings";
 import type { GameSettings, SettingAction } from "../settings";
+import { playSfx } from "../sfx";
 import { ufv } from "../scenery/ufv";
 import type { Scene } from "./Scene";
 import { ButcherScene } from "./ButcherScene";
@@ -108,11 +109,12 @@ export class MainMenuScene implements Scene {
     }
 
     if (this.page === "main" && (Input.justPressed("up") || Input.justPressed("down"))) {
+      playSfx("navigate");
       this.selected = (this.selected + (Input.justPressed("down") ? 1 : ITEMS.length - 1)) % ITEMS.length;
       return;
     }
     if (this.page === "play") {
-      if (Input.justPressed("up") || Input.justPressed("down")) this.playSelected = 1 - this.playSelected;
+      if (Input.justPressed("up") || Input.justPressed("down")) { playSfx("navigate"); this.playSelected = 1 - this.playSelected; }
       if (Input.justPressed("start")) this.startSelected(game);
       return;
     }
@@ -120,13 +122,13 @@ export class MainMenuScene implements Scene {
       if (Input.isRemapping()) return;
       if (Input.justPressed("back")) { if (this.optionSection >= 0) this.optionSection = -1; else this.page = "main"; return; }
       if (this.optionSection < 0) {
-        if (Input.justPressed("up")) this.selected = (this.selected + 4) % 5;
-        if (Input.justPressed("down")) this.selected = (this.selected + 1) % 5;
+        if (Input.justPressed("up")) { playSfx("navigate"); this.selected = (this.selected + 4) % 5; }
+        if (Input.justPressed("down")) { playSfx("navigate"); this.selected = (this.selected + 1) % 5; }
         if (Input.justPressed("start")) { this.optionSection = this.selected; this.optionsCursor = 0; }
       } else {
         const rows = this.optionRows();
-        if (Input.justPressed("up")) this.optionsCursor = (this.optionsCursor + rows.length - 1) % rows.length;
-        if (Input.justPressed("down")) this.optionsCursor = (this.optionsCursor + 1) % rows.length;
+        if (Input.justPressed("up")) { playSfx("navigate"); this.optionsCursor = (this.optionsCursor + rows.length - 1) % rows.length; }
+        if (Input.justPressed("down")) { playSfx("navigate"); this.optionsCursor = (this.optionsCursor + 1) % rows.length; }
         const row = rows[this.optionsCursor];
         if (row?.adjust && Input.justPressed("left")) row.adjust(-1);
         else if (row?.adjust && Input.justPressed("right")) row.adjust(1);
@@ -184,7 +186,7 @@ export class MainMenuScene implements Scene {
       {label:"PROPORÇÃO",value:"16:9 • PADRÃO DO JOGO"},
     ];
     if(this.optionSection===1)return [
-      range("masterVolume","VOLUME GERAL"),range("musicVolume","VOLUME DA MÚSICA"),{label:"VOLUME DE EFEITOS",value:pct(s.sfxVolume)+" • SEM SFX",adjust:(dir:number)=>updateSettings({sfxVolume:Math.max(0,Math.min(100,s.sfxVolume+5*dir))})},
+      range("masterVolume","VOLUME GERAL"),range("musicVolume","VOLUME DA MÚSICA"),{label:"VOLUME DE EFEITOS",value:pct(s.sfxVolume),adjust:(dir:number)=>updateSettings({sfxVolume:Math.max(0,Math.min(100,s.sfxVolume+5*dir))})},
       toggle("MUTAR AO TROCAR DE ABA","muteOnBlur"),
     ];
     if(this.optionSection===2){
