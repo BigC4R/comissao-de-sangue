@@ -40,7 +40,7 @@ export class BattleScene implements Scene {
     if(Input.justPressed("down")||Input.justPressed("right"))this.subChoice=Math.min((this.mode==="menu"?(this.opponent.boss?2:3):this.mode==="persuadir"?(this.opponent.responses??DEFAULT_RESPONSES).length-1:Math.max(0,this.save.inventory.length-1)),this.subChoice+1);
     if(this.mode==="menu")this.choice=this.subChoice;
     if(Input.justPressed("start")||Input.justPressed("interact"))this.activate(game);
-    const pointer=Input.takePointer();if(pointer){if(this.mode==="menu"){this.choice=Math.max(0,Math.min(this.opponent.boss?2:3,Math.floor((pointer.y-103)/10)));this.activate(game);}}
+    const pointer=Input.takePointer();if(pointer){if(this.mode==="menu"&&pointer.y>=105&&pointer.y<=133){const count=this.opponent.boss?3:4;const step=count===3?82:61;this.choice=Math.max(0,Math.min(count-1,Math.floor((pointer.x-8)/step)));this.activate(game);}else if(this.mode==="persuadir"&&pointer.y>=107&&pointer.y<134){this.subChoice=Math.max(0,Math.min((this.opponent.responses??DEFAULT_RESPONSES).length-1,Math.floor((pointer.y-107)/9)));this.activate(game);}}
   }
   private activate(game:Game){
     this.phaseMessage="";
