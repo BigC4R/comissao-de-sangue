@@ -13,11 +13,12 @@ export class Game {
   private accumulator = 0;
 
   constructor(public canvas: HTMLCanvasElement, initial: Scene) {
-    canvas.width = GAME_W; canvas.height = GAME_H;
+    canvas.width = GAME_W * 2; canvas.height = GAME_H * 2;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Seu navegador não conseguiu abrir o jogo.");
     this.ctx = ctx;
     this.ctx.imageSmoothingEnabled = false;
+    this.ctx.scale(2, 2);
     Sprites.load();
     this.scene = initial;
   }
