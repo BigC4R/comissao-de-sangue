@@ -1,5 +1,6 @@
 import { GAME_H, GAME_W } from "./config";
 import type { MapId } from "./campaign";
+import { getSettings } from "./settings";
 
 type Zone = { name: string; wash: string };
 const ZONES: Record<string, [Zone,Zone,Zone]> = {
@@ -93,9 +94,9 @@ export function drawZoneDetails(ctx:CanvasRenderingContext2D,map:MapId,screen:nu
     if(screen===1){pixel(ctx,x+44,69,169,25,"#5d3632");pixel(ctx,x+53,74,150,15,"#733d35");pixel(ctx,x+84,77,85,8,"#29202a");pixel(ctx,x+113,70,4,23,"#d6b48a");}
     if(screen===2){for(let i=0;i<12;i++)pixel(ctx,x+31+i*15,122-i*2,10,2,"#736c7c");pixel(ctx,x+210,69,2,34,"#4e4b59");pixel(ctx,x+198,69,26,2,"#4e4b59");}
   }
-  if(night){
+  if(night&&getSettings().dynamicLighting){
     const lights=group==="fundao"||group==="santo-antonio"||group==="bom-jesus";
-    if(lights)for(let i=0;i<5;i++){const lx=x+24+i*47,ly=54+(i%3)*11;const glow=.5+Math.sin(time*2+i)*.12;pixel(ctx,lx,ly,4,4,"rgba(255,215,112,"+glow+")");}
+    if(lights)for(let i=0;i<5;i++){const lx=x+24+i*47,ly=54+(i%3)*11;const glow=getSettings().reduceFlashes?.5:.5+Math.sin(time*2+i)*.12;pixel(ctx,lx,ly,4,4,"rgba(255,215,112,"+glow+")");}
   }
   ctx.restore();
 }
