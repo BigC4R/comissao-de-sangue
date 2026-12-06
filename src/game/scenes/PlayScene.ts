@@ -188,7 +188,7 @@ export class PlayScene implements Scene {
     else {
       ctx.fillStyle = PAL.black; ctx.fillRect(195, 4, 56, 14);
       ctx.fillStyle = PAL.ash; ctx.fillRect(193, 2, 56, 14);
-      text(ctx, "P: CELULAR", 221, 6, 3, "black", "center", null);
+      text(ctx, "P: TEL", 221, 6, 3, "black", "center", null);
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"E: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],7,130,3,"gold","left",null);}
     }
     if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
