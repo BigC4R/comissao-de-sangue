@@ -278,7 +278,7 @@ export class PlayScene implements Scene {
   }
 
   private drawTalk(ctx:CanvasRenderingContext2D){
-    const m=this.currentMission(), body=m?.objective??"A conversa terminou.";
+    const m=this.currentMission(), body=m?.dialogue??m?.objective??"A conversa terminou.";
     ctx.fillStyle="rgba(5,4,11,.98)";ctx.fillRect(6,72,244,68);ctx.fillStyle=PAL.ghost;ctx.fillRect(6,72,244,2);ctx.fillRect(6,138,244,2);
     text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,78,6,"gold","left",null);
     const words=body.split(" ");let lines=["",""];for(const word of words){const i=lines[0].length<34?0:1;lines[i]+=(lines[i]?" ":"")+word;}
