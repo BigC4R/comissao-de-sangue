@@ -1,24 +1,27 @@
 // Teclado: setas + WASD; os mesmos comandos aceitam os botões de toque.
 export type GameAction = "up" | "down" | "left" | "right" | "start" | "back" | "phone" | "interact" | "inventory";
 
+import { getSettings, updateBinding, type SettingAction } from "./settings";
+
 const keys = new Set<GameAction>();
 const pressed = new Set<GameAction>();
+const heldCodes = new Map<string, GameAction>();
+let remapping: SettingAction | null = null;
 const virtualKeys = new Set<GameAction>();
 const virtualPressed = new Set<GameAction>();
 let pointerPress: { x: number; y: number } | null = null;
-const MAP: Record<string, GameAction> = {
-  ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
-  ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
-  Enter: "start", Space: "start", Escape: "back", KeyE: "phone", KeyP: "phone", KeyF: "interact", KeyI: "inventory",
-};
+const ALIASES: Record<string, GameAction> = { KeyW:"up",KeyS:"down",KeyA:"left",KeyD:"right",Space:"start",KeyP:"phone" };
 function down(e: KeyboardEvent) {
-  const a = MAP[e.code]; if (!a) return;
+  if (remapping) { e.preventDefault(); if (e.code !== "Escape") updateBinding(remapping, e.code); remapping = null; return; }
+  const custom = Object.entries(getSettings().bindings).find((entry) => entry[1] === e.code);
+  const a = ALIASES[e.code] || (custom ? custom[0] as GameAction : undefined);
+  if (!a) return;
   e.preventDefault();
   if (!keys.has(a)) pressed.add(a);
-  keys.add(a);
+  keys.add(a); heldCodes.set(e.code, a);
 }
-function up(e: KeyboardEvent) { const a = MAP[e.code]; if (a) keys.delete(a); }
-function clearHeld() { keys.clear(); pressed.clear(); virtualKeys.clear(); virtualPressed.clear(); pointerPress = null; }
+function up(e: KeyboardEvent) { const a = heldCodes.get(e.code); if (a) { keys.delete(a); heldCodes.delete(e.code); } }
+function clearHeld() { keys.clear(); pressed.clear(); heldCodes.clear(); virtualKeys.clear(); virtualPressed.clear(); pointerPress = null; }
 function onVisibilityChange() { if (document.hidden) clearHeld(); }
 export const Input = {
   attach() { addEventListener("keydown", down); addEventListener("keyup", up); addEventListener("blur", clearHeld); document.addEventListener("visibilitychange", onVisibilityChange); },
@@ -37,6 +40,9 @@ export const Input = {
     }
   },
   clearVirtual() { virtualKeys.clear(); virtualPressed.clear(); },
+  beginRemap(action: SettingAction) { remapping = action; clearHeld(); },
+  isRemapping() { return remapping !== null; },
+  virtualHeld(a: GameAction) { return virtualKeys.has(a); },
   held: (a: GameAction) => keys.has(a) || virtualKeys.has(a),
   /** true apenas no quadro em que a tecla foi pressionada */
   justPressed: (a: GameAction) => pressed.has(a) || virtualPressed.has(a),
