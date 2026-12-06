@@ -1,0 +1,108 @@
+import type { Game } from "../engine";
+import { GAME_H, GAME_W } from "../config";
+import { Input } from "../input";
+import { PAL } from "../palette";
+import { text } from "../text";
+import { CHARACTERS } from "../characters/roster";
+import { chibiFrame } from "../characters/chibi";
+import { saveCampaign, type CampaignSave } from "../campaign";
+import type { Scene } from "./Scene";
+
+type Mode="menu"|"persuadir"|"item"|"dodge"|"result";
+const ACTIONS=["PERSUADIR","ITEM","ENROLAR","FUGIR"];
+const SALES=["ELOGIAR","OFERECER DESCONTO","OBSERVAR"];
+export class BattleScene implements Scene {
+  private mode:Mode="menu"; private choice=0; private subChoice=0;
+  private patience=82; private interest=18; private irritation=8; private observed=false;
+  private dodgeTime=0; private px=128; private py=92; private hitFlash=0;
+  private result=""; private enrolls=0; private nextFast=false; private transition=.45;
+  private bullets:{x:number;y:number;vx:number;vy:number}[]=[];
+  constructor(private save:CampaignSave,private returnScene:(save:CampaignSave)=>Scene){}
+  update(dt:number,game:Game){
+    if(this.transition>0){this.transition=Math.max(0,this.transition-dt);return;}
+    if(this.mode==="result"){if(Input.justPressed("start")||Input.justPressed("interact")||Input.justPressed("back")){saveCampaign(this.save);game.setScene(this.returnScene(this.save));}return;}
+    if(this.mode==="dodge"){
+      this.dodgeTime-=dt;const speed=this.nextFast?102:78;
+      if(Input.held("left"))this.px-=speed*dt;if(Input.held("right"))this.px+=speed*dt;
+      if(Input.held("up"))this.py-=speed*dt;if(Input.held("down"))this.py+=speed*dt;
+      this.px=Math.max(88,Math.min(168,this.px));this.py=Math.max(75,Math.min(108,this.py));
+      for(const b of this.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.abs(b.x-this.px)<5&&Math.abs(b.y-this.py)<5){this.patience=Math.max(0,this.patience-9);b.x=-100;this.hitFlash=.18;}}
+      this.bullets=this.bullets.filter(b=>b.x>78&&b.x<178&&b.y>68&&b.y<115);
+      if(this.hitFlash>0)this.hitFlash-=dt;
+      if(this.patience<=0){this.save.money=Math.max(0,this.save.money-250);this.save.suspicion=Math.min(100,this.save.suspicion+5);this.finish("VOCÊ PERDEU A VENDA");return;}
+      if(this.dodgeTime<=0){this.mode="menu";this.choice=0;this.bullets=[];this.nextFast=false;}
+      return;
+    }
+    if(Input.justPressed("back")){if(this.mode==="menu"){this.mode="result";this.result="NEGOCIAÇÃO ENCERRADA";}else this.mode="menu";return;}
+    if(Input.justPressed("up")||Input.justPressed("left"))this.subChoice=Math.max(0,this.subChoice-1);
+    if(Input.justPressed("down")||Input.justPressed("right"))this.subChoice=Math.min((this.mode==="menu"?3:this.mode==="persuadir"?2:Math.max(0,this.save.inventory.length-1)),this.subChoice+1);
+    if(this.mode==="menu")this.choice=this.subChoice;
+    if(Input.justPressed("start")||Input.justPressed("interact"))this.activate(game);
+    const pointer=Input.takePointer();if(pointer){if(this.mode==="menu"){this.choice=Math.max(0,Math.min(3,Math.floor((pointer.y-103)/10)));this.activate(game);}}
+  }
+  private activate(game:Game){
+    if(this.mode==="menu"){
+      if(this.choice===0){this.mode="persuadir";this.subChoice=0;}
+      else if(this.choice===1){this.mode="item";this.subChoice=0;}
+      else if(this.choice===2){if(this.enrolls>=3)return;this.enrolls++;this.patience=Math.min(100,this.patience+14);this.nextFast=true;this.enemyTurn(game,true);}
+      else{this.save.money=Math.max(0,this.save.money-100);this.save.suspicion=Math.min(100,this.save.suspicion+3);this.finish("VOCÊ SAIU DA NEGOCIAÇÃO");}
+      return;
+    }
+    if(this.mode==="persuadir"){
+      if(this.subChoice===0){this.interest=Math.min(100,this.interest+13);this.irritation=Math.max(0,this.irritation-5);}
+      if(this.subChoice===1){this.interest=Math.min(100,this.interest+29);this.irritation=Math.min(100,this.irritation+10);}
+      if(this.subChoice===2){this.observed=true;}
+      if(this.interest>=100){this.save.money+=150;this.finish("VENDA FECHADA!");return;}
+      this.enemyTurn(game);return;
+    }
+    if(this.mode==="item"){
+      const item=this.save.inventory[this.subChoice];if(!item)return;
+      if(/amostra/i.test(item))this.interest=Math.min(100,this.interest+20);
+      else if(/cartão/i.test(item)){this.interest=Math.min(100,this.interest+16);this.save.money+=50;}
+      else if(/sabão|sanitária/i.test(item))this.save.suspicion=Math.max(0,this.save.suspicion-8);
+      else if(/bolo|flores/i.test(item))this.save.family=Math.min(100,this.save.family+6);
+      this.save.inventory.splice(this.subChoice,1);if(this.interest>=100){this.finish("VENDA FECHADA!");return;}this.enemyTurn(game);return;
+    }
+  }
+  private enemyTurn(game:Game,fast=false){
+    this.mode="dodge";this.dodgeTime=fast?3.8:3.1;this.px=128;this.py=91;
+    const n=fast?8:5;for(let i=0;i<n;i++){const side=i%2===0?88:168;this.bullets.push({x:side,y:72+(i%3)*12,vx:(this.px-side)*(fast?.52:.38),vy:fast?((i%2)?28:-18):((i%2)?18:-10)});}
+    if(!game)return;
+  }
+  private finish(message:string){this.mode="result";this.result=message;saveCampaign(this.save);}
+  draw(ctx:CanvasRenderingContext2D,game:Game){
+    ctx.fillStyle="#0b0912";ctx.fillRect(0,0,GAME_W,GAME_H);
+    ctx.fillStyle="#211a2b";ctx.fillRect(0,0,GAME_W,70);ctx.fillStyle="#392b38";ctx.fillRect(0,67,GAME_W,3);
+    for(let i=0;i<9;i++){ctx.fillStyle=i%2?"#30273a":"#271f30";ctx.fillRect(i*31,22+(i%3)*9,24,43);}
+    const cabo=CHARACTERS.find(c=>c.id==="policial")??CHARACTERS[0]!;
+    ctx.fillStyle="#09080e";ctx.fillRect(93,12,70,50);ctx.fillStyle="#584951";ctx.fillRect(96,15,64,44);
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(chibiFrame(cabo,"down","idle",Math.floor(game.time*2)),116,17,24,36);
+    text(ctx,"CABO RANGEL",128,5,4,"gold");
+    if(this.mode==="dodge"){
+      ctx.fillStyle="#d5c4a3";ctx.fillRect(80,66,96,52);ctx.fillStyle="#111019";ctx.fillRect(83,69,90,46);
+      ctx.strokeStyle="#8d8995";ctx.lineWidth=1;ctx.strokeRect(83.5,69.5,89,45);
+      for(const b of this.bullets){ctx.fillStyle="#d8d0e4";ctx.fillRect(Math.round(b.x-2),Math.round(b.y-2),5,5);ctx.fillStyle="#786b88";ctx.fillRect(Math.round(b.x-1),Math.round(b.y-1),2,2);}
+      ctx.fillStyle=this.hitFlash>0?"#f4b6a6":"#f4d678";ctx.fillRect(this.px-3,this.py-3,6,6);ctx.fillStyle="#322c39";ctx.fillRect(this.px-1,this.py-1,2,2);
+      text(ctx,"DESVIE DAS OBJEÇÕES!  ← ↑ ↓ →",128,123,3,"bone");
+    }else{
+      ctx.fillStyle="#09080f";ctx.fillRect(8,67,240,37);ctx.fillStyle="#8d8995";ctx.fillRect(8,67,240,2);
+      text(ctx,this.mode==="result"?this.result:this.mode==="persuadir"?"ESCOLHA COMO CONVERSAR":this.mode==="item"?"ESCOLHA UM ITEM":this.interest>=50?"Rangel parece interessado.":"Rangel: Tem certeza que isso vale a pena?",16,75,3,"bone","left",null);
+      if(this.observed)text(ctx,"INTERESSE "+this.interest+"  IRRITAÇÃO "+this.irritation,16,86,2,"gold","left",null);
+      else text(ctx,"OBSERVAR revela interesse e irritação.",16,86,2,"ash","left",null);
+      if(this.mode==="menu"||this.mode==="persuadir"||this.mode==="item"){
+        const rows=this.mode==="menu"?ACTIONS:this.mode==="persuadir"?SALES:this.save.inventory.slice(0,4);
+        const y0=this.mode==="menu"?105:107;
+        rows.forEach((row,i)=>{const x=this.mode==="menu"?8+i*61:14, w=this.mode==="menu"?58:228;
+          const selected=this.mode==="menu"?i===this.choice:i===this.subChoice;
+          ctx.fillStyle=selected?"#315c4d":"#271f32";ctx.fillRect(x,y0+(this.mode==="menu"?0:i*9),w,this.mode==="menu"?28:8);
+          ctx.fillStyle=selected?PAL.gold:"#766b80";ctx.fillRect(x,y0+(this.mode==="menu"?0:i*9),w,1);
+          text(ctx,row,x+w/2,y0+(this.mode==="menu"?9:i*9+2),this.mode==="menu"?2:2,selected?"bone":"ash");});
+        if(this.mode==="item"&&!this.save.inventory.length)text(ctx,"MOCHILA VAZIA  •  ESC VOLTA",128,116,3,"ash");
+      }
+      if(this.mode==="result")text(ctx,"ENTER: CONTINUAR",128,119,3,"gold");
+    }
+    ctx.fillStyle="#777280";ctx.fillRect(14,132,78,4);ctx.fillStyle="#27232c";ctx.fillRect(15,133,76,2);ctx.fillStyle="#e9c45e";ctx.fillRect(15,133,Math.floor(76*this.patience/100),2);
+    text(ctx,"PACIÊNCIA "+this.patience+"/100",103,131,3,"bone","left",null);
+    if(this.transition>0){ctx.fillStyle="rgba(5,4,12,"+Math.min(1,this.transition*2.3)+")";ctx.fillRect(0,0,GAME_W,GAME_H);}
+  }
+}
