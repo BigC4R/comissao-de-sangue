@@ -12,6 +12,7 @@ import { text } from "../text";
 import type { Scene } from "./Scene";
 import { playMusic } from "../music";
 import { MainMenuScene } from "./MainMenuScene";
+import { BattleScene } from "./BattleScene";
 import { SCENERIES } from "../scenery";
 import { freshSave, loadSave, saveCampaign, missionNow, MAIN_MISSIONS, SIDE_MISSIONS, MAPS, finishMainMission, finishSideMission, type CampaignSave } from "../campaign";
 
@@ -39,9 +40,10 @@ export class PlayScene implements Scene {
   private bagOpen=false;
   private pauseOpen=false;
   private pauseSelection=0;
+  private caboBattleDone=false;
 
   constructor(state: CampaignSave = loadSave() ?? freshSave()) {
-    this.state=state; this.player=new Player(state.x,state.y); this.cameraX=Math.max(0,Math.min(WORLD_WIDTH-GAME_W,state.x-GAME_W/2));
+    this.state=state; this.caboBattleDone=state.messages.includes("Cabo Rangel: tutorial concluído."); this.player=new Player(state.x,state.y); this.cameraX=Math.max(0,Math.min(WORLD_WIDTH-GAME_W,state.x-GAME_W/2));
     this.cameraCanvas.width = GAME_W;
     this.cameraCanvas.height = GAME_H;
   }
@@ -118,6 +120,11 @@ export class PlayScene implements Scene {
     }
     if (Input.justPressed("back")) { this.pauseOpen=true; this.pauseSelection=0; this.persist(); return; }
     const mission=this.currentMission();
+    if((Input.justPressed("interact")||Input.justPressed("start"))&&this.state.map==="bom-jesus"&&this.state.introDone&&!this.caboBattleDone&&this.player.x>=165&&this.player.x<=225&&this.player.y>=97){
+      this.caboBattleDone=true;
+      game.setScene(new BattleScene(this.state,(save)=>{if(!save.messages.includes("Cabo Rangel: tutorial concluído."))save.messages.unshift("Cabo Rangel: tutorial concluído.");saveCampaign(save);return new PlayScene(save);}));
+      return;
+    }
     if ((Input.justPressed("interact")||Input.justPressed("start")) && mission && this.state.map===mission.map) { this.talking=true; this.choice=0; return; }
     this.player.update(dt,this.state.map);
     const exits=MAP_EXITS[this.state.map];
@@ -260,6 +267,7 @@ export class PlayScene implements Scene {
     for(let screen=0;screen<WORLD_SCREENS;screen++)drawZoneDetails(ctx,this.state.map,screen,time,this.state.timeOfDay==="noite"||this.state.timeOfDay==="madrugada");
     drawZoneCrossfade(ctx,this.state.map,this.player.x,this.cameraX);
     const mission=this.currentMission();const person=mission?.contact==="Neide"?"vitima1":mission?.contact==="Wendell"?"wendell":mission?.contact==="Tchaco"?"seita":mission?.contact?.includes("Delegada")?"policial":mission?.contact==="Seu Osvaldo"?"dono":"vitima2";const npc=CHARACTERS.find(c=>c.id===person);if(npc&&mission&&this.state.map===mission.map)for(let screen=0;screen<WORLD_SCREENS;screen++)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(time*2)),screen*GAME_W+151,101);
+    if(this.state.map==="bom-jesus"&&this.state.introDone&&!this.caboBattleDone){const cabo=CHARACTERS.find(c=>c.id==="policial");if(cabo)ctx.drawImage(chibiFrame(cabo,"down","idle",Math.floor(time*2)),190,101);}
     if(withPlayer)this.player.draw(ctx,time);if(this.state.map==="bom-jesus"&&!this.state.introDone)for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);drawDungeonForeground(ctx);ctx.restore();}ctx.restore();
   }
   private drawBag(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(5,4,10,.86)";ctx.fillRect(0,0,GAME_W,GAME_H);ctx.fillStyle=PAL.ash;ctx.fillRect(31,28,194,88);ctx.fillStyle=PAL.black;ctx.fillRect(34,31,188,82);text(ctx,"MOCHILA",128,40,6,"gold");if(!this.state.inventory.length)text(ctx,"VAZIA",128,65,4,"bone");else this.state.inventory.slice(0,6).forEach((item,i)=>text(ctx,item,58,56+i*8,3,"bone","left",null));text(ctx,"I / ESC: FECHAR",128,101,3,"ghost");}
