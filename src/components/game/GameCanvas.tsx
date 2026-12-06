@@ -88,9 +88,10 @@ export function GameCanvas() {
     const resize = () => {
       const { width, height } = view.getBoundingClientRect();
       if (width <= 0 || height <= 0) return;
-      const fit = Math.min(width / GAME_W, height / GAME_H);
-      // Prefere pixels inteiros; no retrato estreito, preenche a largura para não ficar miúdo.
-      const scale = fit >= 1 ? Math.floor(fit) : fit;
+      // Reserva a borda do canvas dentro da tela e mantém o jogo grande em celulares.
+      const fit = Math.min(Math.max(1, width - 8) / GAME_W, Math.max(1, height - 8) / GAME_H);
+      // Usa escala inteira em telas maiores; abaixo de 3x prioriza ocupar o espaço disponível.
+      const scale = fit >= 3 ? Math.floor(fit) : fit;
       const next = { width: GAME_W * scale, height: GAME_H * scale };
       setCanvasSize((current) =>
         current.width === next.width && current.height === next.height ? current : next,
