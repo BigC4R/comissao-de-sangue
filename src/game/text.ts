@@ -1,5 +1,5 @@
 import { PAL, type PalKey } from "./palette";
-export const FONT = '"Press Start 2P", monospace';
+export const FONT = 'Arial, "Segoe UI", sans-serif';
 
 /** Render pixel text at a readable size without offset shadows that blur the glyphs. */
 export function text(
@@ -12,9 +12,9 @@ export function text(
   align: CanvasTextAlign = "center",
   _shadow: PalKey | null = null,
 ) {
-  // Three and four pixel glyphs lose their counters and accents when enlarged on screen.
-  const readableSize = Math.max(5, size);
-  ctx.font = `${readableSize}px ${FONT}`;
+  // A clean screen font keeps small Portuguese labels readable at game scale.
+  const readableSize = Math.max(7, size);
+  ctx.font = `700 ${readableSize}px ${FONT}`;
   ctx.textAlign = align;
   ctx.textBaseline = "top";
   ctx.imageSmoothingEnabled = false;
