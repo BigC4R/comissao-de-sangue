@@ -186,6 +186,19 @@
   align-items: center;
   justify-content: center;
 }
+.game-frame {
+  position: relative;
+  flex: none;
+  line-height: 0;
+}
+.game-frame-scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, rgb(0 0 0 / 18%) 3px 4px);
+}
 .game-canvas {
   cursor: none;
   display: block;
