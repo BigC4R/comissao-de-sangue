@@ -29,4 +29,6 @@ export const CHARACTERS: CharSpec[] = [
     top: C.navy, bottom: C.navy, shoes: C.outline, cap: C.navy, badge: true },
   { id: "policiala", name: "POLICIAL 2", skin: C.skinLight, hair: C.hairBrown, hairStyle: "bun",
     top: C.navy, bottom: C.navy, shoes: C.outline, cap: C.navy, badge: true },
+  { id: "benicio", name: "IRMÃO BENÍCIO", skin: C.skinDark, hair: C.hairGray, hairStyle: "bald", top: C.robe, bottom: C.robe, shoes: C.outline, hood: C.robeDark, beard: C.hairGray },
+  { id: "professora", name: "PROFESSORA", skin: C.skinLight, hair: C.hairBrown, hairStyle: "long", top: C.white, bottom: C.navy, shoes: C.outline },
 ];
