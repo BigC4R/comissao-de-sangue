@@ -6,6 +6,7 @@ import { Player } from "../entities/Player";
 import { CHARACTERS } from "../characters/roster";
 import { chibiFrame, FRAME_H, FRAME_W } from "../characters/chibi";
 import { MAP_EXITS, WORLD_SCREENS, WORLD_WIDTH } from "../world";
+import { drawParallaxLayers, drawZoneCrossfade, drawZoneDetails } from "../worldZones";
 import { PAL } from "../palette";
 import { text } from "../text";
 import type { Scene } from "./Scene";
@@ -254,7 +255,10 @@ export class PlayScene implements Scene {
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-Math.round(this.cameraX),0);
     for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else scene?.draw(ctx,time);ctx.restore();}
-    if(this.state.timeOfDay!=="dia"&&this.state.timeOfDay!=="manha"){const tint=this.state.timeOfDay==="fim-de-tarde"?"rgba(121,64,48,.18)":this.state.timeOfDay==="anoitecer"?"rgba(31,22,50,.24)":"rgba(10,14,36,.3)";ctx.fillStyle=tint;ctx.fillRect(0,0,WORLD_WIDTH,GAME_H);}
+    if(this.state.timeOfDay!=="dia"&&this.state.timeOfDay!=="manha"){const tint=this.state.timeOfDay==="fim-de-tarde"?"rgba(121,64,48,.18)":this.state.timeOfDay==="anoitecer"?"rgba(31,22,50,.24)":this.state.timeOfDay==="noite"?"rgba(10,14,36,.3)":"rgba(33,28,48,.22)";ctx.fillStyle=tint;ctx.fillRect(0,0,WORLD_WIDTH,GAME_H);}
+    drawParallaxLayers(ctx,this.state.map,time,this.cameraX);
+    for(let screen=0;screen<WORLD_SCREENS;screen++)drawZoneDetails(ctx,this.state.map,screen,time,this.state.timeOfDay==="noite"||this.state.timeOfDay==="madrugada");
+    drawZoneCrossfade(ctx,this.state.map,this.player.x,this.cameraX);
     const mission=this.currentMission();const person=mission?.contact==="Neide"?"vitima1":mission?.contact==="Wendell"?"wendell":mission?.contact==="Tchaco"?"seita":mission?.contact?.includes("Delegada")?"policial":mission?.contact==="Seu Osvaldo"?"dono":"vitima2";const npc=CHARACTERS.find(c=>c.id===person);if(npc&&mission&&this.state.map===mission.map)for(let screen=0;screen<WORLD_SCREENS;screen++)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(time*2)),screen*GAME_W+151,101);
     if(withPlayer)this.player.draw(ctx,time);if(this.state.map==="bom-jesus"&&!this.state.introDone)for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);drawDungeonForeground(ctx);ctx.restore();}ctx.restore();
   }
