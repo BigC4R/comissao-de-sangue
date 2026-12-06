@@ -7,7 +7,7 @@ export type GameSettings = {
 };
 const KEY="comissao-settings-v1";
 const defaults:GameSettings={
-  integerScale:true,textureFilter:"pixelado",scanlines:false,screenShake:true,dynamicLighting:true,
+  integerScale:false,textureFilter:"pixelado",scanlines:false,screenShake:true,dynamicLighting:true,
   masterVolume:100,musicVolume:55,sfxVolume:70,muteOnBlur:true,muted:false,
   touchSensitivity:100,fontScale:100,highContrast:false,reduceFlashes:false,pixelPerfectCamera:true,
   bindings:{up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight",start:"Enter",back:"Escape",phone:"KeyE",interact:"KeyF",inventory:"KeyI"},
