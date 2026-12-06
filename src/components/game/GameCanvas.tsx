@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent, type React
 import { GAME_H, GAME_W } from "@/game/config";
 import type { GameAction } from "@/game/input";
 import { Button } from "@/components/ui/button";
+import { getSettings } from "@/game/settings";
 
 type InputController = typeof import("@/game/input").Input;
 type VirtualInput = (action: GameAction, active: boolean) => void;
@@ -80,6 +81,13 @@ export function GameCanvas() {
   const viewRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<InputController | null>(null);
   const [canvasSize, setCanvasSize] = useState({ width: GAME_W, height: GAME_H });
+  const [settings, setGameSettings] = useState(getSettings());
+
+  useEffect(() => {
+    const refresh = () => setGameSettings({ ...getSettings(), bindings: { ...getSettings().bindings } });
+    window.addEventListener("game-settings-changed", refresh);
+    return () => window.removeEventListener("game-settings-changed", refresh);
+  }, []);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -91,7 +99,7 @@ export function GameCanvas() {
       // Reserva a borda do canvas dentro da tela e mantém o jogo grande em celulares.
       const fit = Math.min(Math.max(1, width - 8) / GAME_W, Math.max(1, height - 8) / GAME_H);
       // Usa escala inteira em telas maiores; abaixo de 3x prioriza ocupar o espaço disponível.
-      const scale = fit >= 3 ? Math.floor(fit) : fit;
+      const scale = settings.integerScale && fit >= 1 ? Math.floor(fit) : fit;
       const next = { width: GAME_W * scale, height: GAME_H * scale };
       setCanvasSize((current) =>
         current.width === next.width && current.height === next.height ? current : next,
@@ -106,7 +114,7 @@ export function GameCanvas() {
       observer.disconnect();
       window.visualViewport?.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [settings.integerScale]);
 
   useEffect(() => {
     let game: { stop(): void } | undefined;
@@ -140,10 +148,11 @@ export function GameCanvas() {
   return (
     <>
       <div className="game-view" ref={viewRef}>
+        <div className={`game-frame${settings.scanlines ? " game-frame-scanlines" : ""}`}>
         <canvas
           ref={canvasRef}
           className="game-canvas"
-          style={{ width: canvasSize.width, height: canvasSize.height }}
+          style={{ width: canvasSize.width, height: canvasSize.height, imageRendering: settings.textureFilter === "pixelado" ? "pixelated" : "auto" }}
           aria-label="Jogo Comissão de Sangue"
           onPointerDown={(event) => {
             if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -163,6 +172,7 @@ export function GameCanvas() {
             onVirtualInput("start", false);
           }}
         />
+        </div>
       </div>
       <TouchControls onVirtualInput={onVirtualInput} />
     </>
