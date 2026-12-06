@@ -6,6 +6,7 @@ import { text } from "../text";
 import { CHARACTERS } from "../characters/roster";
 import { chibiFrame } from "../characters/chibi";
 import { saveCampaign, type CampaignSave } from "../campaign";
+import { playMusic } from "../music";
 import type { Scene } from "./Scene";
 
 type Mode="menu"|"persuadir"|"item"|"dodge"|"result";
@@ -21,6 +22,7 @@ export class BattleScene implements Scene {
   private phase=1; private phaseMessage="";
   constructor(private save:CampaignSave,private returnScene:(save:CampaignSave)=>Scene,private opponent:BattleOpponent={name:"CABO RANGEL",spriteId:"policial",boss:false,phases:1}){}
   update(dt:number,game:Game){
+    playMusic("battle");
     if(this.transition>0){this.transition=Math.max(0,this.transition-dt);return;}
     if(this.mode==="result"){if(Input.justPressed("start")||Input.justPressed("interact")||Input.justPressed("back")){saveCampaign(this.save);game.setScene(this.returnScene(this.save));}return;}
     if(this.mode==="dodge"){
@@ -32,13 +34,21 @@ export class BattleScene implements Scene {
       this.bullets=this.bullets.filter(b=>b.x>78&&b.x<178&&b.y>68&&b.y<115);
       if(this.hitFlash>0)this.hitFlash-=dt;
       if(this.patience<=0){this.save.money=Math.max(0,this.save.money-250);this.save.suspicion=Math.min(100,this.save.suspicion+5);this.finish("VOCÊ PERDEU A VENDA");return;}
-      if(this.dodgeTime<=0){this.mode="menu";this.choice=0;this.bullets=[];this.nextFast=false;}
+      if(this.dodgeTime<=0){this.mode="menu";this.choice=0;this.subChoice=0;this.bullets=[];this.nextFast=false;}
       return;
     }
-    if(Input.justPressed("back")){if(this.opponent.boss)return;if(this.mode==="menu"){this.mode="result";this.result="NEGOCIAÇÃO ENCERRADA";}else this.mode="menu";return;}
-    if(Input.justPressed("up")||Input.justPressed("left"))this.subChoice=Math.max(0,this.subChoice-1);
-    if(Input.justPressed("down")||Input.justPressed("right"))this.subChoice=Math.min((this.mode==="menu"?(this.opponent.boss?2:3):this.mode==="persuadir"?(this.opponent.responses??DEFAULT_RESPONSES).length-1:Math.max(0,this.save.inventory.length-1)),this.subChoice+1);
-    if(this.mode==="menu")this.choice=this.subChoice;
+    if(Input.justPressed("back")){if(this.opponent.boss)return;if(this.mode==="menu"){this.mode="result";this.result="NEGOCIAÇÃO ENCERRADA";}else{this.mode="menu";this.choice=0;this.subChoice=0;}return;}
+    const previous=Input.justPressed("up")||Input.justPressed("left");
+    const next=Input.justPressed("down")||Input.justPressed("right");
+    if(this.mode==="menu"){
+      const max=this.opponent.boss?2:3;
+      if(previous)this.choice=Math.max(0,this.choice-1);
+      if(next)this.choice=Math.min(max,this.choice+1);
+      this.subChoice=this.choice;
+    }else{
+      if(previous)this.subChoice=Math.max(0,this.subChoice-1);
+      if(next)this.subChoice=Math.min((this.mode==="persuadir"?(this.opponent.responses??DEFAULT_RESPONSES).length-1:Math.max(0,this.save.inventory.length-1)),this.subChoice+1);
+    }
     if(Input.justPressed("start")||Input.justPressed("interact"))this.activate(game);
     const pointer=Input.takePointer();if(pointer){if(this.mode==="menu"&&pointer.y>=105&&pointer.y<=133){const count=this.opponent.boss?3:4;const step=count===3?82:61;this.choice=Math.max(0,Math.min(count-1,Math.floor((pointer.x-8)/step)));this.activate(game);}else if(this.mode==="persuadir"&&pointer.y>=107&&pointer.y<134){this.subChoice=Math.max(0,Math.min((this.opponent.responses??DEFAULT_RESPONSES).length-1,Math.floor((pointer.y-107)/9)));this.activate(game);}}
   }
@@ -72,7 +82,7 @@ export class BattleScene implements Scene {
     const n=(fast?8:5)+(this.phase-1)*2;for(let i=0;i<n;i++){const side=i%2===0?88:168;this.bullets.push({x:side,y:72+(i%3)*12,vx:(this.px-side)*(fast?.52:.38),vy:fast?((i%2)?28:-18):((i%2)?18:-10)});}
     if(!game)return;
   }
-  private closeDeal(){if(this.opponent.boss&&this.phase<this.opponent.phases){this.phase++;this.interest=18;this.irritation=14;this.observed=false;this.phaseMessage="FASE "+this.phase+" • "+this.opponent.name+" muda de estratégia";this.mode="menu";this.choice=0;return;}this.save.money+=this.opponent.boss?500:150;if(this.opponent.completionMark&&!this.save.messages.includes(this.opponent.completionMark))this.save.messages.unshift(this.opponent.completionMark);this.finish("VENDA FECHADA!");}
+  private closeDeal(){if(this.opponent.boss&&this.phase<this.opponent.phases){this.phase++;this.interest=18;this.irritation=14;this.observed=false;this.phaseMessage="FASE "+this.phase+" • "+this.opponent.name+" muda de estratégia";this.mode="menu";this.choice=0;this.subChoice=0;return;}this.save.money+=this.opponent.boss?500:150;if(this.opponent.completionMark&&!this.save.messages.includes(this.opponent.completionMark))this.save.messages.unshift(this.opponent.completionMark);this.finish("VENDA FECHADA!");}
   private finish(message:string){this.mode="result";this.result=message;saveCampaign(this.save);}
   draw(ctx:CanvasRenderingContext2D,game:Game){
     ctx.fillStyle="#0b0912";ctx.fillRect(0,0,GAME_W,GAME_H);
@@ -81,7 +91,7 @@ export class BattleScene implements Scene {
     const cabo=CHARACTERS.find(c=>c.id===this.opponent.spriteId)??CHARACTERS[0]!;
     ctx.fillStyle="#09080e";ctx.fillRect(93,12,70,50);ctx.fillStyle="#584951";ctx.fillRect(96,15,64,44);
     ctx.imageSmoothingEnabled=false;ctx.drawImage(chibiFrame(cabo,"down","idle",Math.floor(game.time*2)),116,17,24,36);
-    text(ctx,this.opponent.name,128,5,4,"gold");text(ctx,this.opponent.boss?"FASE "+this.phase+" / "+this.opponent.phases:"NEGOCIAÇÃO DE TUTORIAL",128,61,2,"ash");
+    text(ctx,this.opponent.name,128,5,4,"gold");text(ctx,this.opponent.boss?"FASE "+this.phase+" / "+this.opponent.phases:"NEGOCIAÇÃO",128,61,2,"ash");
     if(this.mode==="dodge"){
       ctx.fillStyle="#d5c4a3";ctx.fillRect(80,66,96,52);ctx.fillStyle="#111019";ctx.fillRect(83,69,90,46);
       ctx.strokeStyle="#8d8995";ctx.lineWidth=1;ctx.strokeRect(83.5,69.5,89,45);
