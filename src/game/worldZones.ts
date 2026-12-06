@@ -94,6 +94,6 @@ export function drawParallaxLayers(ctx:CanvasRenderingContext2D,map:MapId,time:n
   ctx.restore();
   // Fios e folhagens próximos acompanham o movimento quase por inteiro.
   ctx.save();ctx.translate(-cameraX*.12,0);
-  for(let screen=0;screen<3;screen++){const x=screen*GAME_W;ctx.fillStyle="rgba(12,12,22,.28)";ctx.fillRect(x+4,88,x+248>0?244:0,1);ctx.fillRect(x+16,92,1,11);ctx.fillRect(x+224,90,1,14);if(group==="santo-antonio"||group==="santa-rita"){pixel(ctx,x+18,88,220,1,"rgba(13,12,23,.42)");}}
+  for(let screen=0;screen<3;screen++){const x=screen*GAME_W;ctx.fillStyle="rgba(12,12,22,.28)";ctx.fillRect(x+4,88,244,1);ctx.fillRect(x+16,92,1,11);ctx.fillRect(x+224,90,1,14);if(group==="santo-antonio"||group==="santa-rita"){pixel(ctx,x+18,88,220,1,"rgba(13,12,23,.42)");}}
   ctx.restore();
 }
