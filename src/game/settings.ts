@@ -26,7 +26,12 @@ export function updateSettings(patch:Partial<GameSettings>){
   try{localStorage.setItem(KEY,JSON.stringify(current));}catch{}
   if(typeof window!=="undefined")window.dispatchEvent(new Event("game-settings-changed"));
 }
-export function updateBinding(action:SettingAction,code:string){updateSettings({bindings:{...current.bindings,[action]:code}});}
+export function updateBinding(action:SettingAction,code:string){
+  const other=Object.entries(current.bindings).find(([name,value])=>name!==action&&value===code);
+  const bindings={...current.bindings,[action]:code};
+  if(other)bindings[other[0] as SettingAction]=current.bindings[action];
+  updateSettings({bindings});
+}
 export function keyName(code:string){
   return code.replace(/^Arrow/,"").replace(/^Key/,"").replace(/^Digit/,"").replace("Escape","ESC").replace("Enter","ENTER").replace("Space","ESPAÇO").toUpperCase();
 }
