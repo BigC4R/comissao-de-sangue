@@ -29,6 +29,7 @@ export class PlayScene implements Scene {
   private activeApp = -1;
   private selectedMission = 0;
   private missionListTab=0;
+  private missionDetailsOpen=false;
   private missionListCursor=0;
   private selectedContact = 0;
   private callMessage = "";
@@ -83,14 +84,14 @@ export class PlayScene implements Scene {
     }
     if (this.phoneOpen) {
       if (this.activeApp >= 0) {
-        if (Input.justPressed("back")) this.activeApp = -1;
+        if (Input.justPressed("back")) { if(this.activeApp===2&&this.missionDetailsOpen)this.missionDetailsOpen=false;else this.activeApp = -1; }
         else if (this.activeApp === 1 && (Input.justPressed("up") || Input.justPressed("left"))) this.selectedContact=(this.selectedContact+Math.max(1,this.state.contacts.length)-1)%Math.max(1,this.state.contacts.length);
         else if (this.activeApp === 1 && (Input.justPressed("down") || Input.justPressed("right"))) this.selectedContact=(this.selectedContact+1)%Math.max(1,this.state.contacts.length);
         else if (this.activeApp === 1 && Input.justPressed("start")) { const contact=this.state.contacts[this.selectedContact]; this.callMessage="Chamando "+(contact??"contato")+"..."; if(contact)this.state.messages.unshift("Ligação iniciada para "+contact+"."); this.persist(); }
-        else if (this.activeApp === 2 && Input.justPressed("up")) this.missionListCursor=Math.max(0,this.missionListCursor-1);
-        else if (this.activeApp === 2 && Input.justPressed("down")) this.missionListCursor=Math.min((this.missionListTab===0?MAIN_MISSIONS:SIDE_MISSIONS).length-1,this.missionListCursor+1);
-        else if (this.activeApp === 2 && (Input.justPressed("left")||Input.justPressed("right"))) { this.missionListTab=1-this.missionListTab; this.missionListCursor=0; }
-        else if (this.activeApp === 2 && Input.justPressed("start")) this.selectedMission=this.missionListTab===0?0:this.missionListCursor+1;
+        else if (this.activeApp === 2 && !this.missionDetailsOpen && Input.justPressed("up")) this.missionListCursor=Math.max(0,this.missionListCursor-1);
+        else if (this.activeApp === 2 && !this.missionDetailsOpen && Input.justPressed("down")) this.missionListCursor=Math.min((this.missionListTab===0?MAIN_MISSIONS:SIDE_MISSIONS).length-1,this.missionListCursor+1);
+        else if (this.activeApp === 2 && !this.missionDetailsOpen && (Input.justPressed("left")||Input.justPressed("right"))) { this.missionListTab=1-this.missionListTab; this.missionListCursor=0; }
+        else if (this.activeApp === 2 && Input.justPressed("start")) { if(this.missionDetailsOpen)this.selectedMission=this.missionListTab===0?0:this.missionListCursor+1;else this.missionDetailsOpen=true; }
         else if (Input.justPressed("start")) {
           if (this.activeApp === 0) this.takePhoto(game.time);
           else this.activeApp = -1;
@@ -187,8 +188,8 @@ export class PlayScene implements Scene {
     else {
       ctx.fillStyle = PAL.black; ctx.fillRect(195, 4, 56, 14);
       ctx.fillStyle = PAL.ash; ctx.fillRect(193, 2, 56, 14);
-      text(ctx, "P: TEL  E: AÇÃO", 221, 6, 3, "black", "center", null);
-      const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"E: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA ATÉ A SAÍDA • "+MAPS[mission.map].name,7,130,3,"gold","left",null);}
+      text(ctx, "P: CELULAR", 221, 6, 3, "black", "center", null);
+      const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"E: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],7,130,3,"gold","left",null);}
     }
     if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
     if(this.fadeTimer>0&&this.transitionFrame){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,this.fadeTimer/this.transitionDuration));ctx.imageSmoothingEnabled=false;ctx.drawImage(this.transitionFrame,0,0,GAME_W,GAME_H);ctx.restore();}
@@ -262,12 +263,20 @@ export class PlayScene implements Scene {
     } else if (this.activeApp === 1) {
       text(ctx,"CONTATOS",128,43,5,"bone");this.state.contacts.slice(-5).forEach((name,i)=>text(ctx,(i===this.selectedContact?"▶ ":"• ")+name,86,53+i*8,3,i===this.selectedContact?"gold":"ash","left",null));text(ctx,this.callMessage||"↑ / ↓ ESCOLHER  A: LIGAR",128,101,2,"ghost");text(ctx,"P: VOLTAR",128,110,3,"ghost");
     } else if (this.activeApp === 2) {
-      const missions=this.missionListTab===0?MAIN_MISSIONS:SIDE_MISSIONS,done=this.missionListTab===0?this.state.completedMain:this.state.completedSide;
-      const start=Math.max(0,Math.min(missions.length-5,this.missionListCursor-2));
-      text(ctx,this.missionListTab===0?"MISSÕES PRINCIPAIS":"MISSÕES SECUNDÁRIAS",128,42,7,"gold");
-      missions.slice(start,start+5).forEach((mission,i)=>{const index=start+i,selected=index===this.missionListCursor,complete=done.includes(mission.title);ctx.fillStyle=selected?PAL.moss:PAL.night;ctx.fillRect(73,51+i*10,110,9);if(selected){ctx.fillStyle=PAL.gold;ctx.fillRect(73,51+i*10,2,9);}text(ctx,(complete?"✓ ":selected?"› ":"")+mission.title.toUpperCase(),78,52+i*10,7,complete?"ghost":selected?"bone":"ash","left",null);});
-      const selected=missions[this.missionListCursor];text(ctx,selected?.objective.slice(0,30)??"",128,103,7,"bone");text(ctx,selected?.objective.slice(30,60)??"",128,111,7,"bone");
-      text(ctx,"←/→ CATEGORIA  ↑/↓ LISTA  A: MARCAR",128,120,6,"ghost");
+      const missions=this.missionListTab===0?MAIN_MISSIONS:SIDE_MISSIONS,done=this.missionListTab===0?this.state.completedMain:this.state.completedSide,selected=missions[this.missionListCursor];
+      if(this.missionDetailsOpen&&selected){
+        text(ctx,this.missionListTab===0?"MISSÃO PRINCIPAL":"MISSÃO SECUNDÁRIA",128,42,8,"gold");
+        text(ctx,selected.title.toUpperCase(),128,53,8,"bone");
+        const lines:string[]=[];let line="";for(const word of selected.objective.split(" ")){if((line+" "+word).trim().length>21&&line){lines.push(line);line=word;}else line=(line+" "+word).trim();}if(line)lines.push(line);
+        lines.slice(0,4).forEach((part,i)=>text(ctx,part,128,65+i*9,8,"bone"));
+        text(ctx,"LOCAL: "+MAPS[selected.map].name.split(" • ")[0],128,103,8,"gold");
+        text(ctx,done.includes(selected.title)?"CONCLUÍDA":"A: MARCAR MISSÃO",128,113,8,done.includes(selected.title)?"ghost":"ghost");
+      }else{
+        const start=Math.max(0,Math.min(missions.length-6,this.missionListCursor-2));
+        text(ctx,this.missionListTab===0?"PRINCIPAIS  •  "+(this.missionListCursor+1)+"/10":"SECUNDÁRIAS  •  "+(this.missionListCursor+1)+"/6",128,42,8,"gold");
+        missions.slice(start,start+6).forEach((mission,i)=>{const index=start+i,focus=index===this.missionListCursor,complete=done.includes(mission.title);ctx.fillStyle=focus?PAL.moss:PAL.night;ctx.fillRect(73,52+i*9,110,8);if(focus){ctx.fillStyle=PAL.gold;ctx.fillRect(73,52+i*9,2,8);}text(ctx,(complete?"✓ ":focus?"› ":"")+mission.title.toUpperCase().slice(0,21),78,52+i*9,8,complete?"ghost":focus?"bone":"ash","left",null);});
+        text(ctx,"A: DETALHE  ESC: VOLTAR",128,112,8,"ghost");
+      }
     } else {
       text(ctx, "SALDO DISPONÍVEL", 128, 48, 5, "bone");
       ctx.fillStyle = PAL.plum; ctx.fillRect(82, 66, 92, 24);
