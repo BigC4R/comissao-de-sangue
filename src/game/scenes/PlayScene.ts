@@ -35,6 +35,8 @@ export class PlayScene implements Scene {
   private saveTimer=0;
   private cameraX=0;
   private fadeTimer=0;
+  private readonly transitionDuration=.72;
+  private transitionFrame:HTMLCanvasElement|null=null;
   private pendingMap: CampaignSave["map"] | null=null;
   private entrySide: "left"|"right"="left";
   private bagOpen=false;
@@ -51,7 +53,7 @@ export class PlayScene implements Scene {
   update(dt: number, game: Game) {
     playMusic(this.state.suspicion > 65 ? "creepy" : "dungeon");
     this.saveTimer+=dt; if(this.saveTimer>=3){this.persist();this.saveTimer=0;}
-    if(this.fadeTimer>0){this.fadeTimer=Math.max(0,this.fadeTimer-dt);if(this.pendingMap&&this.fadeTimer<0.21){this.state.map=this.pendingMap;this.player.x=this.entrySide==="left"?1:WORLD_WIDTH-FRAME_W-1;this.player.y=101;this.state.timeOfDay=this.state.map==="ufv"||this.state.map==="cenac"?"dia":this.state.map==="santa-rita"||this.state.map==="onibus"?"fim-de-tarde":this.state.map==="fundao"?"anoitecer":"noite";this.pendingMap=null;this.persist();}this.updateCamera(dt);return;}
+    if(this.fadeTimer>0){this.fadeTimer=Math.max(0,this.fadeTimer-dt);if(this.pendingMap&&this.fadeTimer<this.transitionDuration/2){this.state.map=this.pendingMap;this.player.x=this.entrySide==="left"?1:WORLD_WIDTH-FRAME_W-1;this.player.y=101;this.cameraX=this.entrySide==="left"?0:WORLD_WIDTH-GAME_W;this.state.x=this.player.x;this.state.y=this.player.y;this.state.timeOfDay=this.state.map==="ufv"||this.state.map==="cenac"?"dia":this.state.map==="santa-rita"||this.state.map==="onibus"?"fim-de-tarde":this.state.map==="fundao"?"anoitecer":"noite";this.pendingMap=null;this.persist();}if(this.fadeTimer===0)this.transitionFrame=null;return;}
     if (Input.justPressed("phone") && !this.pauseOpen) {
       this.phoneOpen = !this.phoneOpen;
       this.activeApp = -1;
@@ -136,18 +138,18 @@ export class PlayScene implements Scene {
     if ((Input.justPressed("interact")||Input.justPressed("start")) && mission && this.state.map===mission.map) { this.talking=true; this.choice=0; return; }
     this.player.update(dt,this.state.map);
     const exits=MAP_EXITS[this.state.map];
-    if(this.player.x>=WORLD_WIDTH-FRAME_W-1&&exits?.right){this.beginTransition(exits.right,"left");return;}
-    if(this.player.x<=1&&exits?.left){this.beginTransition(exits.left,"right");return;}
+    if(this.player.x>=WORLD_WIDTH-FRAME_W-1&&exits?.right){this.beginTransition(exits.right,"left",game);return;}
+    if(this.player.x<=1&&exits?.left){this.beginTransition(exits.left,"right",game);return;}
     const localX=this.player.x%GAME_W;
-    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y<=98&&Input.justPressed("up")){if(this.state.completedMain.length>=2)this.beginTransition("fundao","left");else this.state.messages.unshift("A passagem para o Fundão ainda está fechada.");return;}
-    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y>=GAME_H-FRAME_H&&Input.justPressed("down")){this.beginTransition("onibus","left");return;}
-    if(this.state.map==="ufv"&&localX>=168&&localX<=190&&this.player.y<=98&&Input.justPressed("up")){this.beginTransition("cenac","left");return;}
+    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y<=98&&Input.justPressed("up")){if(this.state.completedMain.length>=2)this.beginTransition("fundao","left",game);else this.state.messages.unshift("A passagem para o Fundão ainda está fechada.");return;}
+    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y>=GAME_H-FRAME_H&&Input.justPressed("down")){this.beginTransition("onibus","left",game);return;}
+    if(this.state.map==="ufv"&&localX>=168&&localX<=190&&this.player.y<=98&&Input.justPressed("up")){this.beginTransition("cenac","left",game);return;}
     this.state.x=this.player.x; this.state.y=this.player.y; this.updateCamera(dt);
   }
 
   private currentMission() { return this.selectedMission===0 ? missionNow(this.state) : SIDE_MISSIONS[this.selectedMission-1] ?? null; }
   private updateCamera(dt:number){const left=this.cameraX+GAME_W*.38,right=this.cameraX+GAME_W*.62;let target=this.cameraX;if(this.player.x<left)target=this.player.x-GAME_W*.38;else if(this.player.x>right)target=this.player.x-GAME_W*.62;this.cameraX=Math.max(0,Math.min(WORLD_WIDTH-GAME_W,this.cameraX+(target-this.cameraX)*Math.min(1,dt*8)));}
-  private beginTransition(map:CampaignSave["map"],side:"left"|"right"){this.pendingMap=map;this.entrySide=side;this.fadeTimer=.42;this.persist();}
+  private beginTransition(map:CampaignSave["map"],side:"left"|"right",game:Game){const frame=document.createElement("canvas");frame.width=GAME_W;frame.height=GAME_H;frame.getContext("2d")?.drawImage(game.canvas,0,0,GAME_W,GAME_H);this.transitionFrame=frame;this.pendingMap=map;this.entrySide=side;this.fadeTimer=this.transitionDuration;this.persist();}
   private persist() { this.state.x=this.player.x; this.state.y=this.player.y; saveCampaign(this.state); }
   private resolveTalk() {
     const mission=this.currentMission(); if(!mission){this.talking=false;return;}
@@ -185,7 +187,7 @@ export class PlayScene implements Scene {
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"E: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA ATÉ A SAÍDA • "+MAPS[mission.map].name,7,130,3,"gold","left",null);}
     }
     if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
-    if(this.fadeTimer>0){const alpha=Math.max(0,1-Math.abs(this.fadeTimer-.21)/.21);ctx.fillStyle="rgba(4,3,9,"+alpha+")";ctx.fillRect(0,0,GAME_W,GAME_H);if(this.fadeTimer<.29&&this.fadeTimer>.13){const name=MAPS[this.pendingMap??this.state.map].name;ctx.fillStyle=PAL.black;ctx.fillRect(24,56,208,32);text(ctx,name,128,62,4,"gold");text(ctx,this.state.timeOfDay.toUpperCase(),128,74,3,"bone");}}
+    if(this.fadeTimer>0&&this.transitionFrame){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,this.fadeTimer/this.transitionDuration));ctx.imageSmoothingEnabled=false;ctx.drawImage(this.transitionFrame,0,0,GAME_W,GAME_H);ctx.restore();}
   }
 
   private drawAppIcon(ctx: CanvasRenderingContext2D, index: number, x: number, y: number, selected: boolean) {
@@ -277,10 +279,11 @@ export class PlayScene implements Scene {
   }
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-Math.round(this.cameraX),0);
-    for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else scene?.draw(ctx,time);ctx.restore();}
+    const firstScreen=Math.max(0,Math.min(WORLD_SCREENS-1,Math.floor(this.cameraX/GAME_W))),lastScreen=Math.min(WORLD_SCREENS-1,firstScreen+1);
+    for(let screen=firstScreen;screen<=lastScreen;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else scene?.draw(ctx,time);ctx.restore();}
     if(this.state.timeOfDay!=="dia"&&this.state.timeOfDay!=="manha"){const tint=this.state.timeOfDay==="fim-de-tarde"?"rgba(121,64,48,.18)":this.state.timeOfDay==="anoitecer"?"rgba(31,22,50,.24)":this.state.timeOfDay==="noite"?"rgba(10,14,36,.3)":"rgba(33,28,48,.22)";ctx.fillStyle=tint;ctx.fillRect(0,0,WORLD_WIDTH,GAME_H);}
     drawParallaxLayers(ctx,this.state.map,time,this.cameraX);
-    for(let screen=0;screen<WORLD_SCREENS;screen++)drawZoneDetails(ctx,this.state.map,screen,time,this.state.timeOfDay==="noite"||this.state.timeOfDay==="madrugada");
+    for(let screen=firstScreen;screen<=lastScreen;screen++)drawZoneDetails(ctx,this.state.map,screen,time,this.state.timeOfDay==="noite"||this.state.timeOfDay==="madrugada");
     drawZoneCrossfade(ctx,this.state.map,this.player.x,this.cameraX);
     const mission=this.currentMission();const person=mission?.contact==="Neide"?"vitima1":mission?.contact==="Wendell"?"wendell":mission?.contact==="Tchaco"?"seita":mission?.contact?.includes("Delegada")?"policiala":mission?.contact==="Seu Osvaldo"?"dono":mission?.contact?.includes("Sônia")?"professora":"vitima2";const npc=CHARACTERS.find(c=>c.id===person);if(npc&&mission&&this.state.map===mission.map)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(time*2)),GAME_W+151,101);
     const residents:Record<string,{id:string;x:number}[]>={"ufv":[{id:"professora",x:285},{id:"vitima2",x:610}],"santa-rita":[{id:"vitima2",x:155},{id:"policiala",x:610}],"fundao":[{id:"seita",x:150},{id:"seita",x:420},{id:"benicio",x:690}],"santo-antonio":[{id:"vitima1",x:145},{id:"esposa",x:420},{id:"filho",x:600}],"cenac":[{id:"professora",x:150},{id:"wendell",x:410}],"onibus":[{id:"vitima2",x:145},{id:"dono",x:430}],"bom-jesus":[{id:"dono",x:330}]};
