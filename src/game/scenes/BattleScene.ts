@@ -24,6 +24,24 @@ export class BattleScene implements Scene {
   update(dt:number,game:Game){
     playMusic("battle");
     if(this.transition>0){this.transition=Math.max(0,this.transition-dt);return;}
+    const pointer=Input.takePointer();
+    if(pointer){
+      if(this.mode==="result"){saveCampaign(this.save);game.setScene(this.returnScene(this.save));return;}
+      if(this.mode==="menu"&&pointer.y>=105&&pointer.y<=133&&pointer.x>=8&&pointer.x<=248){
+        const count=this.opponent.boss?3:4,step=count===3?82:61;
+        this.choice=Math.max(0,Math.min(count-1,Math.floor((pointer.x-8)/step)));
+        this.activate(game);return;
+      }
+      if(this.mode==="persuadir"&&pointer.x>=14&&pointer.x<=242&&pointer.y>=107&&pointer.y<134){
+        this.subChoice=Math.max(0,Math.min((this.opponent.responses??DEFAULT_RESPONSES).length-1,Math.floor((pointer.y-107)/9)));
+        this.activate(game);return;
+      }
+      if(this.mode==="item"&&pointer.x>=14&&pointer.x<=242&&pointer.y>=107&&pointer.y<132&&this.save.inventory.length){
+        this.subChoice=Math.max(0,Math.min(Math.min(3,this.save.inventory.length-1),Math.floor((pointer.y-107)/9)));
+        this.activate(game);return;
+      }
+      return;
+    }
     if(this.mode==="result"){if(Input.justPressed("start")||Input.justPressed("interact")||Input.justPressed("back")){saveCampaign(this.save);game.setScene(this.returnScene(this.save));}return;}
     if(this.mode==="dodge"){
       this.dodgeTime-=dt;const speed=this.nextFast?102:78;
@@ -50,7 +68,7 @@ export class BattleScene implements Scene {
       if(next)this.subChoice=Math.min((this.mode==="persuadir"?(this.opponent.responses??DEFAULT_RESPONSES).length-1:Math.max(0,this.save.inventory.length-1)),this.subChoice+1);
     }
     if(Input.justPressed("start")||Input.justPressed("interact"))this.activate(game);
-    const pointer=Input.takePointer();if(pointer){if(this.mode==="menu"&&pointer.y>=105&&pointer.y<=133){const count=this.opponent.boss?3:4;const step=count===3?82:61;this.choice=Math.max(0,Math.min(count-1,Math.floor((pointer.x-8)/step)));this.activate(game);}else if(this.mode==="persuadir"&&pointer.y>=107&&pointer.y<134){this.subChoice=Math.max(0,Math.min((this.opponent.responses??DEFAULT_RESPONSES).length-1,Math.floor((pointer.y-107)/9)));this.activate(game);}}
+
   }
   private activate(game:Game){
     this.phaseMessage="";
