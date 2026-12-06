@@ -184,8 +184,8 @@ export class MainMenuScene implements Scene {
       {label:"PROPORÇÃO",value:"16:9 • PADRÃO DO JOGO"},
     ];
     if(this.optionSection===1)return [
-      range("masterVolume","VOLUME GERAL"),range("musicVolume","VOLUME DA MÚSICA"),range("sfxVolume","VOLUME DE EFEITOS"),
-      toggle("MUTAR AO TROCAR DE ABA","muteOnBlur"),{label:"EFEITOS SONOROS",value:"AINDA NÃO ADICIONADOS"},
+      range("masterVolume","VOLUME GERAL"),range("musicVolume","VOLUME DA MÚSICA"),{label:"VOLUME DE EFEITOS",value:pct(s.sfxVolume)+" • SEM SFX",adjust:(dir:number)=>updateSettings({sfxVolume:Math.max(0,Math.min(100,s.sfxVolume+5*dir))})},
+      toggle("MUTAR AO TROCAR DE ABA","muteOnBlur"),
     ];
     if(this.optionSection===2){
       const actions:[SettingAction,string][]=[["up","SUBIR"],["down","DESCER"],["left","ESQUERDA"],["right","DIREITA"],["start","CONFIRMAR"],["back","VOLTAR"],["interact","INTERAGIR"],["phone","CELULAR"],["inventory","MOCHILA"]];
@@ -194,7 +194,7 @@ export class MainMenuScene implements Scene {
     if(this.optionSection===3)return [
       {label:"TAMANHO DO TEXTO",value:s.fontScale+"%",activate:()=>updateSettings({fontScale:s.fontScale===100?120:100})},
       toggle("ALTO CONTRASTE","highContrast"),toggle("REDUZIR FLASHES","reduceFlashes"),
-      {label:"VIBRAÇÃO",value:"INDISPONÍVEL NESTA VERSÃO"},
+      {label:"VIBRAÇÃO",value:"INDISPONÍVEL"},
     ];
     return [
       toggle("CÂMERA PIXEL PERFECT","pixelPerfectCamera"),
