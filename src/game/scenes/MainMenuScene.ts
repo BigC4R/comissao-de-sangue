@@ -3,7 +3,9 @@ import type { Game } from "../engine";
 import { Input } from "../input";
 import { PAL } from "../palette";
 import { text } from "../text";
-import { playMusic, MUSIC_TRACKS, setMusicVolume, toggleMusicMute, isMusicMuted, getMusicVolume } from "../music";
+import { playMusic, MUSIC_TRACKS } from "../music";
+import { getSettings, updateSettings, keyName } from "../settings";
+import type { GameSettings, SettingAction } from "../settings";
 import { ufv } from "../scenery/ufv";
 import type { Scene } from "./Scene";
 import { ButcherScene } from "./ButcherScene";
@@ -60,8 +62,9 @@ export class MainMenuScene implements Scene {
   private page: Page = "main";
   private selected = 0;
   private playSelected = 0;
-  private volume = Math.round(getMusicVolume() * 100);
   private creditsOffset = 0;
+  private optionSection = -1;
+  private optionsCursor = 0;
 
   update(_dt: number, game: Game) {
     playMusic("haunted");
@@ -80,15 +83,18 @@ export class MainMenuScene implements Scene {
         return;
       }
       if (this.page === "options") {
-        if (pointer.y >= 80 && pointer.y <= 94 && pointer.x >= 58 && pointer.x <= 198) {
-          this.volume = Math.round(Math.max(0, Math.min(1, (pointer.x - 60) / 136)) * 100);
-          setMusicVolume(this.volume / 100);
+        if (this.optionSection < 0 && pointer.y >= 57 && pointer.y < 127 && pointer.x >= 40 && pointer.x <= 216) {
+          this.optionSection = Math.max(0, Math.min(4, Math.floor((pointer.y - 57) / 14)));
+          this.optionsCursor = 0; return;
+        }
+        if (this.optionSection >= 0 && pointer.y >= 60 && pointer.y < 119 && pointer.x >= 38 && pointer.x <= 218) {
+          const rows = this.optionRows();
+          this.optionsCursor = Math.max(0, Math.min(rows.length - 1, Math.floor((pointer.y - 60) / 13)));
+          const row = rows[this.optionsCursor]!;
+          if (row.adjust) row.adjust(pointer.x < 128 ? -1 : 1); else row.activate?.();
           return;
         }
-        if (pointer.y >= 108 && pointer.y <= 122 && pointer.x >= 52 && pointer.x <= 204) {
-          toggleMusicMute();
-          return;
-        }
+        if (this.optionSection >= 0 && pointer.y >= 120 && pointer.x < 128) { this.optionSection = -1; return; }
       }
       if (this.page === "credits" && pointer.y >= 116 && pointer.y <= 138) {
         this.creditsOffset = Math.min(MUSIC_TRACKS.length - 1, this.creditsOffset + 1);
@@ -110,15 +116,27 @@ export class MainMenuScene implements Scene {
       if (Input.justPressed("start")) this.startSelected(game);
       return;
     }
+    if (this.page === "options") {
+      if (Input.isRemapping()) return;
+      if (Input.justPressed("back")) { if (this.optionSection >= 0) this.optionSection = -1; else this.page = "main"; return; }
+      if (this.optionSection < 0) {
+        if (Input.justPressed("up")) this.selected = (this.selected + 4) % 5;
+        if (Input.justPressed("down")) this.selected = (this.selected + 1) % 5;
+        if (Input.justPressed("start")) { this.optionSection = this.selected; this.optionsCursor = 0; }
+      } else {
+        const rows = this.optionRows();
+        if (Input.justPressed("up")) this.optionsCursor = (this.optionsCursor + rows.length - 1) % rows.length;
+        if (Input.justPressed("down")) this.optionsCursor = (this.optionsCursor + 1) % rows.length;
+        const row = rows[this.optionsCursor];
+        if (row?.adjust && Input.justPressed("left")) row.adjust(-1);
+        else if (row?.adjust && Input.justPressed("right")) row.adjust(1);
+        else if (row?.activate && Input.justPressed("start")) row.activate();
+      }
+      return;
+    }
     if (Input.justPressed("back")) {
       if (this.page !== "main") this.page = "main";
       return;
-    }
-    if (this.page === "options" && Input.justPressed("left")) {
-      this.volume = Math.max(0, this.volume - 5); setMusicVolume(this.volume / 100); return;
-    }
-    if (this.page === "options" && Input.justPressed("right")) {
-      this.volume = Math.min(100, this.volume + 5); setMusicVolume(this.volume / 100); return;
     }
     if (this.page === "credits" && Input.justPressed("down")) {
       this.creditsOffset = Math.min(MUSIC_TRACKS.length - 1, this.creditsOffset + 1);
@@ -150,8 +168,55 @@ export class MainMenuScene implements Scene {
       playMusic("haunted"); game.setScene(new ButcherScene());
       return;
     }
-    if (this.page === "options") { toggleMusicMute(); return; }
+    if (this.page === "options") { this.optionSection = this.selected; this.optionsCursor = 0; return; }
     if (this.page === "exit") this.page = "main";
+  }
+
+  private optionRows(): {label:string;value:string;adjust?:(dir:number)=>void;activate?:()=>void}[] {
+    const s=getSettings(),pct=(v:number)=>Math.round(v)+"%";
+    const range=(key:"masterVolume"|"musicVolume"|"sfxVolume"|"touchSensitivity",label:string,step=5)=>({label,value:pct(s[key]),adjust:(dir:number)=>updateSettings({[key]:Math.max(0,Math.min(100,s[key]+step*dir))})});
+    const toggle=(label:string,key:keyof GameSettings)=>({label,value:s[key]?"ATIVO":"DESATIVADO",activate:()=>updateSettings({[key]:!s[key]} as Partial<GameSettings>)});
+    if(this.optionSection===0)return [
+      {label:"MODO DE TELA",value:document.fullscreenElement?"TELA CHEIA":"JANELA",activate:()=>{if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});else void document.documentElement.requestFullscreen?.().catch(()=>{});}},
+      {label:"ESCALA DA JANELA",value:s.integerScale?"INTEIRA":"AJUSTAR",activate:()=>updateSettings({integerScale:!s.integerScale})},
+      {label:"FILTRO DE IMAGEM",value:s.textureFilter==="pixelado"?"PIXELADO":"SUAVE",activate:()=>updateSettings({textureFilter:s.textureFilter==="pixelado"?"suave":"pixelado"})},
+      toggle("LINHAS DE TELA","scanlines"),toggle("TREMOR DE TELA","screenShake"),toggle("LUZ DINÂMICA","dynamicLighting"),
+      {label:"PROPORÇÃO",value:"16:9 • PADRÃO DO JOGO"},
+    ];
+    if(this.optionSection===1)return [
+      range("masterVolume","VOLUME GERAL"),range("musicVolume","VOLUME DA MÚSICA"),range("sfxVolume","VOLUME DE EFEITOS"),
+      toggle("MUTAR AO TROCAR DE ABA","muteOnBlur"),{label:"EFEITOS SONOROS",value:"AINDA NÃO ADICIONADOS"},
+    ];
+    if(this.optionSection===2){
+      const actions:[SettingAction,string][]=[["up","SUBIR"],["down","DESCER"],["left","ESQUERDA"],["right","DIREITA"],["start","CONFIRMAR"],["back","VOLTAR"],["interact","INTERAGIR"],["phone","CELULAR"],["inventory","MOCHILA"]];
+      return [...actions.map(([action,label])=>({label,value:Input.isRemapping()&&this.optionsCursor===actions.findIndex(([a])=>a===action)?"PRESSIONE UMA TECLA":keyName(s.bindings[action]),activate:()=>Input.beginRemap(action)})),range("touchSensitivity","VELOCIDADE DO TOQUE",5)];
+    }
+    if(this.optionSection===3)return [
+      {label:"TAMANHO DO TEXTO",value:s.fontScale+"%",activate:()=>updateSettings({fontScale:s.fontScale===100?120:100})},
+      toggle("ALTO CONTRASTE","highContrast"),toggle("REDUZIR FLASHES","reduceFlashes"),
+      {label:"VIBRAÇÃO",value:"INDISPONÍVEL NESTA VERSÃO"},
+    ];
+    return [
+      toggle("CÂMERA PIXEL PERFECT","pixelPerfectCamera"),
+      {label:"RESOLUÇÃO INTERNA",value:"256 × 144 • PPU FIXO"},
+      {label:"TEXTURA",value:s.textureFilter==="pixelado"?"NEAREST • NÍTIDA":"SUAVE • BILINEAR"},
+      {label:"COMPRESSÃO DE TEXTURA",value:"DESATIVADA"},
+    ];
+  }
+
+  private drawOptions(ctx:CanvasRenderingContext2D){
+    const sections=["VÍDEO E VISUAL","ÁUDIO","CONTROLES","ACESSIBILIDADE","AVANÇADO"];
+    text(ctx,"OPÇÕES",128,48,7,"gold","center",null);
+    if(this.optionSection<0){
+      sections.forEach((name,i)=>{const y=58+i*14,active=i===this.selected;ctx.fillStyle=active?PAL.moss:PAL.plum;ctx.fillRect(43,y,170,11);ctx.fillStyle=active?PAL.gold:PAL.violet;ctx.fillRect(43,y,170,1);text(ctx,name,128,y+2,4,active?"bone":"ash","center",null);});
+      text(ctx,"↑ / ↓ NAVEGAR   ENTER ABRIR",128,130,3,"ghost","center",null);
+      return;
+    }
+    text(ctx,sections[this.optionSection]??"OPÇÕES",128,56,4,"bone","center",null);
+    const rows=this.optionRows(),start=Math.max(0,Math.min(rows.length-4,this.optionsCursor-2));
+    rows.slice(start,start+4).forEach((row,index)=>{const rowIndex=start+index,y=64+index*13,active=rowIndex===this.optionsCursor;ctx.fillStyle=active?PAL.moss:PAL.night;ctx.fillRect(39,y,178,11);if(active){ctx.fillStyle=PAL.gold;ctx.fillRect(39,y,2,11);}text(ctx,row.label,44,y+2,3,active?"bone":"ash","left",null);text(ctx,row.value,212,y+2,3,active?"gold":"ghost","right",null);});
+    text(ctx,Input.isRemapping()?"PRESSIONE A NOVA TECLA  •  ESC CANCELA":"← / → AJUSTAR   ENTER ALTERAR",128,120,3,"ghost","center",null);
+    text(ctx,"ESC: VOLTAR",128,131,3,"ghost","center",null);
   }
 
   draw(ctx: CanvasRenderingContext2D, game: Game) {
@@ -189,13 +254,7 @@ export class MainMenuScene implements Scene {
       });
       text(ctx, "↑ / ↓ ESCOLHER     ENTER INICIAR", 128, 124, 4, "ghost", "center", null);
     } else if (this.page === "options") {
-      text(ctx, "OPÇÕES", 128, 49, 7, "gold", "center", null);
-      text(ctx, "VOLUME DA MÚSICA", 128, 68, 5, "bone", "center", null);
-      ctx.fillStyle = PAL.plum; ctx.fillRect(58, 82, 140, 9);
-      ctx.fillStyle = PAL.ecto; ctx.fillRect(60, 84, Math.round(136 * this.volume / 100), 5);
-      text(ctx, `${this.volume}%   ← / → AJUSTAR`, 128, 99, 4, "ghost", "center", null);
-      text(ctx, `MÚSICA: ${isMusicMuted() ? "MUTADA" : "ATIVA"}   ENTER: MUDAR`, 128, 112, 3, "bone", "center", null);
-      text(ctx, "ESC: VOLTAR", 128, 126, 4, "ghost", "center", null);
+      this.drawOptions(ctx);
     } else if (this.page === "credits") {
       text(ctx, "CRÉDITOS", 128, 47, 7, "gold", "center", null);
       const people = [
