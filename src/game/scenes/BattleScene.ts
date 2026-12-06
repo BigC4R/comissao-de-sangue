@@ -9,7 +9,7 @@ import { saveCampaign, type CampaignSave } from "../campaign";
 import type { Scene } from "./Scene";
 
 type Mode="menu"|"persuadir"|"item"|"dodge"|"result";
-type BattleOpponent={name:string;spriteId:string;boss:boolean;phases:number};
+export type BattleOpponent={name:string;spriteId:string;boss:boolean;phases:number};
 const ACTIONS=["PERSUADIR","ITEM","ENROLAR","FUGIR"];
 const SALES=["ELOGIAR","OFERECER DESCONTO","OBSERVAR"];
 export class BattleScene implements Scene {
@@ -42,7 +42,7 @@ export class BattleScene implements Scene {
     if(Input.justPressed("start")||Input.justPressed("interact"))this.activate(game);
     const pointer=Input.takePointer();if(pointer){if(this.mode==="menu"){this.choice=Math.max(0,Math.min(3,Math.floor((pointer.y-103)/10)));this.activate(game);}}
   }
-  private activate(game:Game){
+  private activate(game:Game){\n    this.phaseMessage="";
     if(this.mode==="menu"){
       if(this.choice===0){this.mode="persuadir";this.subChoice=0;}
       else if(this.choice===1){this.mode="item";this.subChoice=0;}
