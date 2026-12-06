@@ -14,7 +14,7 @@ const ALIASES: Record<string, GameAction> = { KeyW:"up",KeyS:"down",KeyA:"left",
 function down(e: KeyboardEvent) {
   if (remapping) { e.preventDefault(); if (e.code !== "Escape") updateBinding(remapping, e.code); remapping = null; return; }
   const custom = Object.entries(getSettings().bindings).find((entry) => entry[1] === e.code);
-  const a = ALIASES[e.code] || (custom ? custom[0] as GameAction : undefined);
+  const a = custom ? custom[0] as GameAction : ALIASES[e.code];
   if (!a) return;
   e.preventDefault();
   if (!keys.has(a)) pressed.add(a);
