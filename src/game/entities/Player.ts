@@ -4,6 +4,7 @@ import type { MapId } from "../campaign";
 import { chibiFrame, FRAME_H, FRAME_W, type Dir } from "../characters/chibi";
 import { JORDAN } from "../characters/roster";
 import { Input } from "../input";
+import { getSettings } from "../settings";
 
 export class Player {
   speed = 60;
@@ -36,8 +37,10 @@ export class Player {
     if (dx) this.facing = dx < 0 ? "left" : "right";
     if (dy) this.facing = dy < 0 ? "up" : "down";
 
-    const nextX=Math.max(0,Math.min(WORLD_WIDTH-FRAME_W,this.x+dx*this.speed*dt));
-    const nextY=Math.max(98,Math.min(GAME_H-FRAME_H,this.y+dy*this.speed*dt));
+    const touchDirection=Input.virtualHeld("up")||Input.virtualHeld("down")||Input.virtualHeld("left")||Input.virtualHeld("right");
+    const movementSpeed=this.speed*(touchDirection?getSettings().touchSensitivity/100:1);
+    const nextX=Math.max(0,Math.min(WORLD_WIDTH-FRAME_W,this.x+dx*movementSpeed*dt));
+    const nextY=Math.max(98,Math.min(GAME_H-FRAME_H,this.y+dy*movementSpeed*dt));
     if(canOccupy(map,nextX,this.y,FRAME_W,FRAME_H))this.x=nextX;
     if(canOccupy(map,this.x,nextY,FRAME_W,FRAME_H))this.y=nextY;
     this.moving = this.x !== startingX || this.y !== startingY;
