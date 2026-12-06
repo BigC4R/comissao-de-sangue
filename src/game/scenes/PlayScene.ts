@@ -153,7 +153,7 @@ export class PlayScene implements Scene {
 
   private currentMission() { return this.selectedMission===0 ? missionNow(this.state) : SIDE_MISSIONS[this.selectedMission-1] ?? null; }
   private updateCamera(dt:number){const left=this.cameraX+GAME_W*.38,right=this.cameraX+GAME_W*.62;let target=this.cameraX;if(this.player.x<left)target=this.player.x-GAME_W*.38;else if(this.player.x>right)target=this.player.x-GAME_W*.62;this.cameraX=Math.max(0,Math.min(WORLD_WIDTH-GAME_W,this.cameraX+(target-this.cameraX)*Math.min(1,dt*8)));}
-  private beginTransition(map:CampaignSave["map"],side:"left"|"right",game:Game){const frame=document.createElement("canvas");frame.width=GAME_W;frame.height=GAME_H;frame.getContext("2d")?.drawImage(game.canvas,0,0,GAME_W,GAME_H);this.transitionFrame=frame;this.pendingMap=map;this.entrySide=side;this.fadeTimer=this.transitionDuration;this.persist();}
+  private beginTransition(map:CampaignSave["map"],side:"left"|"right",game:Game){const frame=document.createElement("canvas");frame.width=GAME_W*2;frame.height=GAME_H*2;frame.getContext("2d")?.drawImage(game.canvas,0,0,GAME_W*2,GAME_H*2);this.transitionFrame=frame;this.pendingMap=map;this.entrySide=side;this.fadeTimer=this.transitionDuration;this.persist();}
   private persist() { this.state.x=this.player.x; this.state.y=this.player.y; saveCampaign(this.state); }
   private resolveTalk() {
     const mission=this.currentMission(); if(!mission){this.talking=false;return;}
