@@ -189,7 +189,7 @@ export class MainMenuScene implements Scene {
     ];
     if(this.optionSection===2){
       const actions:[SettingAction,string][]=[["up","SUBIR"],["down","DESCER"],["left","ESQUERDA"],["right","DIREITA"],["start","CONFIRMAR"],["back","VOLTAR"],["interact","INTERAGIR"],["phone","CELULAR"],["inventory","MOCHILA"]];
-      return [...actions.map(([action,label])=>({label,value:Input.isRemapping()&&this.optionsCursor===actions.findIndex(([a])=>a===action)?"PRESSIONE UMA TECLA":keyName(s.bindings[action]),activate:()=>Input.beginRemap(action)})),range("touchSensitivity","VELOCIDADE DO TOQUE",5)];
+      return [...actions.map(([action,label])=>({label,value:Input.isRemapping()&&this.optionsCursor===actions.findIndex(([a])=>a===action)?"PRESSIONE UMA TECLA":keyName(s.bindings[action]),activate:()=>Input.beginRemap(action)})),range("touchSensitivity","SENSIBILIDADE DO TOQUE",5),{label:"BOTÕES NO CELULAR",value:"FIXOS"}];
     }
     if(this.optionSection===3)return [
       {label:"TAMANHO DO TEXTO",value:s.fontScale+"%",activate:()=>updateSettings({fontScale:s.fontScale===100?120:100})},
