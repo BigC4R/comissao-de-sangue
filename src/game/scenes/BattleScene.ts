@@ -50,7 +50,7 @@ export class BattleScene implements Scene {
       if(Input.held("left"))this.px-=speed*dt;if(Input.held("right"))this.px+=speed*dt;
       if(Input.held("up"))this.py-=speed*dt;if(Input.held("down"))this.py+=speed*dt;
       this.px=Math.max(88,Math.min(168,this.px));this.py=Math.max(75,Math.min(108,this.py));
-      for(const b of this.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.abs(b.x-this.px)<5&&Math.abs(b.y-this.py)<5){this.patience=Math.max(0,this.patience-9);b.x=-100;this.hitFlash=.18;}}
+      for(const b of this.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.abs(b.x-this.px)<5&&Math.abs(b.y-this.py)<5){this.patience=Math.max(0,this.patience-9);b.x=-100;this.hitFlash=.18;playSfx("hit");}}
       this.bullets=this.bullets.filter(b=>b.x>78&&b.x<178&&b.y>68&&b.y<115);
       if(this.hitFlash>0)this.hitFlash-=dt;
       if(this.patience<=0){this.save.money=Math.max(0,this.save.money-250);this.save.suspicion=Math.min(100,this.save.suspicion+5);this.finish("VOCÊ PERDEU A VENDA");return;}
