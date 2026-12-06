@@ -9,6 +9,7 @@ import { saveCampaign, type CampaignSave } from "../campaign";
 import type { Scene } from "./Scene";
 
 type Mode="menu"|"persuadir"|"item"|"dodge"|"result";
+type BattleOpponent={name:string;spriteId:string;boss:boolean;phases:number};
 const ACTIONS=["PERSUADIR","ITEM","ENROLAR","FUGIR"];
 const SALES=["ELOGIAR","OFERECER DESCONTO","OBSERVAR"];
 export class BattleScene implements Scene {
@@ -17,7 +18,8 @@ export class BattleScene implements Scene {
   private dodgeTime=0; private px=128; private py=92; private hitFlash=0;
   private result=""; private enrolls=0; private nextFast=false; private transition=.45;
   private bullets:{x:number;y:number;vx:number;vy:number}[]=[];
-  constructor(private save:CampaignSave,private returnScene:(save:CampaignSave)=>Scene){}
+  private phase=1; private phaseMessage="";
+  constructor(private save:CampaignSave,private returnScene:(save:CampaignSave)=>Scene,private opponent:BattleOpponent={name:"CABO RANGEL",spriteId:"policial",boss:false,phases:1}){}
   update(dt:number,game:Game){
     if(this.transition>0){this.transition=Math.max(0,this.transition-dt);return;}
     if(this.mode==="result"){if(Input.justPressed("start")||Input.justPressed("interact")||Input.justPressed("back")){saveCampaign(this.save);game.setScene(this.returnScene(this.save));}return;}
@@ -45,14 +47,14 @@ export class BattleScene implements Scene {
       if(this.choice===0){this.mode="persuadir";this.subChoice=0;}
       else if(this.choice===1){this.mode="item";this.subChoice=0;}
       else if(this.choice===2){if(this.enrolls>=3)return;this.enrolls++;this.patience=Math.min(100,this.patience+14);this.nextFast=true;this.enemyTurn(game,true);}
-      else{this.save.money=Math.max(0,this.save.money-100);this.save.suspicion=Math.min(100,this.save.suspicion+3);this.finish("VOCÊ SAIU DA NEGOCIAÇÃO");}
+      else if(!this.opponent.boss){this.save.money=Math.max(0,this.save.money-100);this.save.suspicion=Math.min(100,this.save.suspicion+3);this.finish("VOCÊ SAIU DA NEGOCIAÇÃO");}
       return;
     }
     if(this.mode==="persuadir"){
       if(this.subChoice===0){this.interest=Math.min(100,this.interest+13);this.irritation=Math.max(0,this.irritation-5);}
       if(this.subChoice===1){this.interest=Math.min(100,this.interest+29);this.irritation=Math.min(100,this.irritation+10);}
       if(this.subChoice===2){this.observed=true;}
-      if(this.interest>=100){this.save.money+=150;this.finish("VENDA FECHADA!");return;}
+      if(this.interest>=100){this.closeDeal();return;}
       this.enemyTurn(game);return;
     }
     if(this.mode==="item"){
@@ -61,23 +63,24 @@ export class BattleScene implements Scene {
       else if(/cartão/i.test(item)){this.interest=Math.min(100,this.interest+16);this.save.money+=50;}
       else if(/sabão|sanitária/i.test(item))this.save.suspicion=Math.max(0,this.save.suspicion-8);
       else if(/bolo|flores/i.test(item))this.save.family=Math.min(100,this.save.family+6);
-      this.save.inventory.splice(this.subChoice,1);if(this.interest>=100){this.finish("VENDA FECHADA!");return;}this.enemyTurn(game);return;
+      this.save.inventory.splice(this.subChoice,1);if(this.interest>=100){this.closeDeal();return;}this.enemyTurn(game);return;
     }
   }
   private enemyTurn(game:Game,fast=false){
     this.mode="dodge";this.dodgeTime=fast?3.8:3.1;this.px=128;this.py=91;
-    const n=fast?8:5;for(let i=0;i<n;i++){const side=i%2===0?88:168;this.bullets.push({x:side,y:72+(i%3)*12,vx:(this.px-side)*(fast?.52:.38),vy:fast?((i%2)?28:-18):((i%2)?18:-10)});}
+    const n=(fast?8:5)+(this.phase-1)*2;for(let i=0;i<n;i++){const side=i%2===0?88:168;this.bullets.push({x:side,y:72+(i%3)*12,vx:(this.px-side)*(fast?.52:.38),vy:fast?((i%2)?28:-18):((i%2)?18:-10)});}
     if(!game)return;
   }
+  private closeDeal(){if(this.opponent.boss&&this.phase<this.opponent.phases){this.phase++;this.interest=18;this.irritation=14;this.observed=false;this.phaseMessage="FASE "+this.phase+" • "+this.opponent.name+" muda de estratégia";this.mode="menu";this.choice=0;return;}this.save.money+=this.opponent.boss?500:150;this.finish("VENDA FECHADA!");}
   private finish(message:string){this.mode="result";this.result=message;saveCampaign(this.save);}
   draw(ctx:CanvasRenderingContext2D,game:Game){
     ctx.fillStyle="#0b0912";ctx.fillRect(0,0,GAME_W,GAME_H);
     ctx.fillStyle="#211a2b";ctx.fillRect(0,0,GAME_W,70);ctx.fillStyle="#392b38";ctx.fillRect(0,67,GAME_W,3);
     for(let i=0;i<9;i++){ctx.fillStyle=i%2?"#30273a":"#271f30";ctx.fillRect(i*31,22+(i%3)*9,24,43);}
-    const cabo=CHARACTERS.find(c=>c.id==="policial")??CHARACTERS[0]!;
+    const cabo=CHARACTERS.find(c=>c.id===this.opponent.spriteId)??CHARACTERS[0]!;
     ctx.fillStyle="#09080e";ctx.fillRect(93,12,70,50);ctx.fillStyle="#584951";ctx.fillRect(96,15,64,44);
     ctx.imageSmoothingEnabled=false;ctx.drawImage(chibiFrame(cabo,"down","idle",Math.floor(game.time*2)),116,17,24,36);
-    text(ctx,"CABO RANGEL",128,5,4,"gold");
+    text(ctx,this.opponent.name,128,5,4,"gold");text(ctx,this.opponent.boss?"FASE "+this.phase+" / "+this.opponent.phases:"NEGOCIAÇÃO DE TUTORIAL",128,61,2,"ash");
     if(this.mode==="dodge"){
       ctx.fillStyle="#d5c4a3";ctx.fillRect(80,66,96,52);ctx.fillStyle="#111019";ctx.fillRect(83,69,90,46);
       ctx.strokeStyle="#8d8995";ctx.lineWidth=1;ctx.strokeRect(83.5,69.5,89,45);
@@ -86,7 +89,7 @@ export class BattleScene implements Scene {
       text(ctx,"DESVIE DAS OBJEÇÕES!  ← ↑ ↓ →",128,123,3,"bone");
     }else{
       ctx.fillStyle="#09080f";ctx.fillRect(8,67,240,37);ctx.fillStyle="#8d8995";ctx.fillRect(8,67,240,2);
-      text(ctx,this.mode==="result"?this.result:this.mode==="persuadir"?"ESCOLHA COMO CONVERSAR":this.mode==="item"?"ESCOLHA UM ITEM":this.interest>=50?"Rangel parece interessado.":"Rangel: Tem certeza que isso vale a pena?",16,75,3,"bone","left",null);
+      text(ctx,this.mode==="result"?this.result:this.mode==="persuadir"?"ESCOLHA COMO CONVERSAR":this.mode==="item"?"ESCOLHA UM ITEM":this.phaseMessage|| (this.interest>=50?this.opponent.name+" parece interessado.":this.opponent.name+": Tem certeza que isso vale a pena?"),16,75,3,"bone","left",null);
       if(this.observed)text(ctx,"INTERESSE "+this.interest+"  IRRITAÇÃO "+this.irritation,16,86,2,"gold","left",null);
       else text(ctx,"OBSERVAR revela interesse e irritação.",16,86,2,"ash","left",null);
       if(this.mode==="menu"||this.mode==="persuadir"||this.mode==="item"){
