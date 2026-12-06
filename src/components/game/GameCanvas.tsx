@@ -147,11 +147,17 @@ export function GameCanvas() {
           onPointerDown={(event) => {
             if (event.pointerType === "mouse" && event.button !== 0) return;
             event.preventDefault();
-            const rect = event.currentTarget.getBoundingClientRect();
-            inputRef.current?.setPointer(
-              ((event.clientX - rect.left) / rect.width) * GAME_W,
-              ((event.clientY - rect.top) / rect.height) * GAME_H,
-            );
+            const canvas = event.currentTarget;
+            const rect = canvas.getBoundingClientRect();
+            const border = getComputedStyle(canvas);
+            const left = rect.left + (Number.parseFloat(border.borderLeftWidth) || 0);
+            const top = rect.top + (Number.parseFloat(border.borderTopWidth) || 0);
+            const width = rect.width - (Number.parseFloat(border.borderLeftWidth) || 0) - (Number.parseFloat(border.borderRightWidth) || 0);
+            const height = rect.height - (Number.parseFloat(border.borderTopWidth) || 0) - (Number.parseFloat(border.borderBottomWidth) || 0);
+            const x = event.clientX - left;
+            const y = event.clientY - top;
+            if (x < 0 || y < 0 || x > width || y > height) return;
+            inputRef.current?.setPointer((x / width) * GAME_W, (y / height) * GAME_H);
             onVirtualInput("start", true);
             onVirtualInput("start", false);
           }}
