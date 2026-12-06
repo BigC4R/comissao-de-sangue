@@ -114,6 +114,7 @@ export class PlayScene implements Scene {
         if (pointer.y >= 123) { this.missionDetailsOpen = false; return; }
       }
       if (pointer.y >= 101) { this.activeApp = -1; return; }
+      return;
     }
     if (this.phoneOpen) {
       if (this.activeApp >= 0) {
