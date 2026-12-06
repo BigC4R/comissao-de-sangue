@@ -16,7 +16,8 @@ const sounds:Record<SfxId,Note[]>={
 let audioContext:AudioContext|null=null;
 function getAudioContext(){
   if(typeof window==="undefined")return null;
-  const AudioContextClass=window.AudioContext;
+  const browser=window as Window & {webkitAudioContext?:typeof AudioContext};
+  const AudioContextClass=browser.AudioContext||browser.webkitAudioContext;
   if(!AudioContextClass)return null;
   audioContext??=new AudioContextClass();
   if(audioContext.state==="suspended")void audioContext.resume().catch(()=>{});
