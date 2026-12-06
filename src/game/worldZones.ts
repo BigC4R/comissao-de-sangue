@@ -49,8 +49,27 @@ export function drawZoneCrossfade(ctx:CanvasRenderingContext2D,map:MapId,worldX:
 const WORLD_WIDTH_PLACEHOLDER=GAME_W*3;
 
 function pixel(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,color:string){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function drawUniqueZone(ctx:CanvasRenderingContext2D,g:string,s:number,x:number,t:number,night:boolean){
+  ctx.save();ctx.beginPath();ctx.rect(x,0,GAME_W,GAME_H);ctx.clip();
+  const skies=["#79b8dc","#e9ad83","#55516a","#554a60","#292943"], grounds=["#5b914f","#aa9d8c","#393541","#59464a","#914a30"], idx=g==="ufv"?0:g==="santa-rita"?1:g==="fundao"?2:g==="santo-antonio"?3:4;
+  pixel(ctx,x,0,GAME_W,101,skies[idx]!);pixel(ctx,x,74,GAME_W,28,"rgba(35,47,65,.28)");pixel(ctx,x,99,GAME_W,45,grounds[idx]!);pixel(ctx,x,98,GAME_W,3,"#b9a889");pixel(ctx,x,119,GAME_W,25,"#55535a");
+  for(let i=0;i<11;i++)pixel(ctx,x+i*25,124,12,1,"rgba(236,218,177,.55)");
+  if(g==="ufv"&&s===1){pixel(ctx,x+40,43,176,57,"#e5d28c");pixel(ctx,x+37,39,182,5,"#f1e6bf");pixel(ctx,x+86,31,86,12,"#d7c177");for(let i=0;i<8;i++){pixel(ctx,x+53+i*19,56,3,38,"#fff0c4");pixel(ctx,x+58+i*19,61,6,8,"#586f82");}pixel(ctx,x+70,99,120,5,"#d5c8a7");}
+  else if(g==="ufv"){for(let i=0;i<5;i++)pixel(ctx,x+i*62,63-i%2*8,72,37,"#315d69");pixel(ctx,x,100,GAME_W,25,"#347c9e");for(let i=0;i<8;i++)pixel(ctx,x+12+i*31,108+i%2*5,18,1,"#b5e5ea");}
+  else if(g==="santa-rita"&&s===1){pixel(ctx,x+62,94,132,7,"#738d4e");pixel(ctx,x+101,60,54,34,"#e7e2d8");pixel(ctx,x+95,91,66,6,"#cec7ba");pixel(ctx,x+121,35,14,55,"#eeebe3");pixel(ctx,x+115,31,26,5,"#fff4df");pixel(ctx,x+29,73,4,25,"#66503b");pixel(ctx,x+20,61,22,16,"#e9bc38");}
+  else if(g==="santa-rita"){for(let i=0;i<4;i++){let a=x+15+i*62;pixel(ctx,a,48-i%2*7,54,52,"#e7d9cf");pixel(ctx,a+8,58,9,10,"#607b91");pixel(ctx,a+29,58,9,10,"#607b91");}pixel(ctx,x+32,72,208,7,"#47784c");pixel(ctx,x+36,79,200,22,"#d5a06c");pixel(ctx,x+98,83,50,18,"#2b2530");}
+  else if(g==="fundao"&&s===1){pixel(ctx,x+52,48,152,52,"#bcb3a4");pixel(ctx,x+47,43,162,6,"#d7ccb1");pixel(ctx,x+86,30,86,14,"#a79c8d");for(let i=0;i<5;i++){pixel(ctx,x+66+i*27,59,13,14,"#46414f");pixel(ctx,x+69+i*27,63,7,8,"#dbb672");}}
+  else if(g==="fundao"){for(let i=0;i<16;i++){pixel(ctx,x+32+i*13,65,3,39,"#17151d");pixel(ctx,x+30+i*13,64,6,2,"#8c8791");}pixel(ctx,x+26,63,210,4,"#655f69");}
+  else if(g==="santo-antonio"&&s===1){pixel(ctx,x+24,46,63,54,"#c8755d");pixel(ctx,x+94,34,68,66,"#d4a45c");pixel(ctx,x+166,50,66,50,"#698b9e");for(let i=0;i<3;i++)pixel(ctx,x+40+i*72,62+i%2*15,6,6,"#f7d68b");}
+  else if(g==="santo-antonio"){pixel(ctx,x+76,59,116,41,"#68433c");pixel(ctx,x+70,54,128,7,"#e3a35c");pixel(ctx,x+91,72,20,28,"#30252d");pixel(ctx,x+145,69,28,13,"#8bb5c7");pixel(ctx,x+110,62,4,38,"#ffd16b");}
+  else if(g==="bom-jesus"&&s===1){pixel(ctx,x+31,48,193,53,"#70483d");pixel(ctx,x+27,43,201,7,"#b36a42");pixel(ctx,x+47,62,47,38,"#30252d");pixel(ctx,x+106,58,72,43,"#543b36");pixel(ctx,x+117,72,50,29,"#30252d");}
+  else if(g==="bom-jesus"){for(let i=0;i<13;i++)pixel(ctx,x+8+i*19,121-i*3,18,3,"#827a88");pixel(ctx,x+99,39,58,8,"#c8c4c6");pixel(ctx,x+107,47,42,35,"#d4d0d0");pixel(ctx,x+93,51,70,8,"#d4d0d0");pixel(ctx,x+123,47,10,40,"#8c8790");pixel(ctx,x+100,81,56,7,"#77727b");}
+  if(night){ctx.fillStyle="rgba(10,9,28,.23)";ctx.fillRect(x,0,GAME_W,GAME_H);for(let i=0;i<5;i++)pixel(ctx,x+25+i*48,57+i%2*12,4,4,"#ffd86e");}
+  ctx.restore();
+}
 export function drawZoneDetails(ctx:CanvasRenderingContext2D,map:MapId,screen:number,time:number,night:boolean){
   const group=GROUP[map],x=screen*GAME_W;
+  if(screen>0){drawUniqueZone(ctx,group,screen,x,time,night);return;}
   ctx.save();ctx.beginPath();ctx.rect(x,0,GAME_W,GAME_H);ctx.clip();
   const zone=zones(map)[screen]!;
   if(group==="ufv"){
