@@ -28,6 +28,8 @@ export class PlayScene implements Scene {
   private selectedApp = 0;
   private activeApp = -1;
   private selectedMission = 0;
+  private missionListTab=0;
+  private missionListCursor=0;
   private selectedContact = 0;
   private callMessage = "";
   private cameraCanvas = document.createElement("canvas");
@@ -85,8 +87,10 @@ export class PlayScene implements Scene {
         else if (this.activeApp === 1 && (Input.justPressed("up") || Input.justPressed("left"))) this.selectedContact=(this.selectedContact+Math.max(1,this.state.contacts.length)-1)%Math.max(1,this.state.contacts.length);
         else if (this.activeApp === 1 && (Input.justPressed("down") || Input.justPressed("right"))) this.selectedContact=(this.selectedContact+1)%Math.max(1,this.state.contacts.length);
         else if (this.activeApp === 1 && Input.justPressed("start")) { const contact=this.state.contacts[this.selectedContact]; this.callMessage="Chamando "+(contact??"contato")+"..."; if(contact)this.state.messages.unshift("Ligação iniciada para "+contact+"."); this.persist(); }
-        else if (this.activeApp === 2 && (Input.justPressed("up") || Input.justPressed("left"))) this.selectedMission = (this.selectedMission + 6) % 7;
-        else if (this.activeApp === 2 && (Input.justPressed("down") || Input.justPressed("right"))) this.selectedMission = (this.selectedMission + 1) % 7;
+        else if (this.activeApp === 2 && Input.justPressed("up")) this.missionListCursor=Math.max(0,this.missionListCursor-1);
+        else if (this.activeApp === 2 && Input.justPressed("down")) this.missionListCursor=Math.min((this.missionListTab===0?MAIN_MISSIONS:SIDE_MISSIONS).length-1,this.missionListCursor+1);
+        else if (this.activeApp === 2 && (Input.justPressed("left")||Input.justPressed("right"))) { this.missionListTab=1-this.missionListTab; this.missionListCursor=0; }
+        else if (this.activeApp === 2 && Input.justPressed("start")) this.selectedMission=this.missionListTab===0?0:this.missionListCursor+1;
         else if (Input.justPressed("start")) {
           if (this.activeApp === 0) this.takePhoto(game.time);
           else this.activeApp = -1;
@@ -258,7 +262,12 @@ export class PlayScene implements Scene {
     } else if (this.activeApp === 1) {
       text(ctx,"CONTATOS",128,43,5,"bone");this.state.contacts.slice(-5).forEach((name,i)=>text(ctx,(i===this.selectedContact?"▶ ":"• ")+name,86,53+i*8,3,i===this.selectedContact?"gold":"ash","left",null));text(ctx,this.callMessage||"↑ / ↓ ESCOLHER  A: LIGAR",128,101,2,"ghost");text(ctx,"P: VOLTAR",128,110,3,"ghost");
     } else if (this.activeApp === 2) {
-      const mission=this.currentMission();text(ctx,this.selectedMission===0?"MISSÃO PRINCIPAL":"MISSÃO SECUNDÁRIA",128,43,3,"gold");text(ctx,mission?.title.toUpperCase()??"CAMPANHA CONCLUÍDA",128,53,3,"bone");const objective=mission?.objective??"Escolha o final.";text(ctx,objective.slice(0,30),128,64,2,"ash");text(ctx,objective.slice(30,60),128,71,2,"ash");text(ctx,"LOCAL: "+(mission?MAPS[mission.map].name:"—"),128,81,2,"ghost");text(ctx,"↑ / ↓ TROCAR MISSÃO",128,91,2,"gold");text(ctx,"ANDAMENTO "+this.state.completedMain.length+"/10 + "+this.state.completedSide.length+"/6",128,101,2,"bone");text(ctx,"A: MARCAR  P: VOLTAR",128,108,2,"ghost");text(ctx,(this.state.messages[0]??"SEM NOVAS MENSAGENS").slice(0,38),128,116,2,"ash");
+      const missions=this.missionListTab===0?MAIN_MISSIONS:SIDE_MISSIONS,done=this.missionListTab===0?this.state.completedMain:this.state.completedSide;
+      const start=Math.max(0,Math.min(missions.length-5,this.missionListCursor-2));
+      text(ctx,this.missionListTab===0?"MISSÕES PRINCIPAIS":"MISSÕES SECUNDÁRIAS",128,42,7,"gold");
+      missions.slice(start,start+5).forEach((mission,i)=>{const index=start+i,selected=index===this.missionListCursor,complete=done.includes(mission.title);ctx.fillStyle=selected?PAL.moss:PAL.night;ctx.fillRect(73,51+i*10,110,9);if(selected){ctx.fillStyle=PAL.gold;ctx.fillRect(73,51+i*10,2,9);}text(ctx,(complete?"✓ ":selected?"› ":"")+mission.title.toUpperCase(),78,52+i*10,7,complete?"ghost":selected?"bone":"ash","left",null);});
+      const selected=missions[this.missionListCursor];text(ctx,selected?.objective.slice(0,30)??"",128,103,7,"bone");text(ctx,selected?.objective.slice(30,60)??"",128,111,7,"bone");
+      text(ctx,"←/→ CATEGORIA  ↑/↓ LISTA  A: MARCAR",128,120,6,"ghost");
     } else {
       text(ctx, "SALDO DISPONÍVEL", 128, 48, 5, "bone");
       ctx.fillStyle = PAL.plum; ctx.fillRect(82, 66, 92, 24);
