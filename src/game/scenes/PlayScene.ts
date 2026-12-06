@@ -181,7 +181,7 @@ export class PlayScene implements Scene {
     if(this.player.x>=WORLD_WIDTH-FRAME_W-1&&exits?.right){this.beginTransition(exits.right,"left",game);return;}
     if(this.player.x<=1&&exits?.left){this.beginTransition(exits.left,"right",game);return;}
     const localX=this.player.x%GAME_W;
-    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y<=98&&Input.held("up")){if(this.state.completedMain.length>=2)this.beginTransition("fundao","left",game);else this.state.messages.unshift("A passagem para o Fundão ainda está fechada.");return;}
+    if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y<=98&&Input.held("up")){if(this.state.completedMain.length>=2)this.beginTransition("fundao","left",game);else if(!this.state.messages.includes("A passagem para o Fundão ainda está fechada."))this.state.messages.unshift("A passagem para o Fundão ainda está fechada.");return;}
     if(this.state.map==="santa-rita"&&localX>=140&&localX<=165&&this.player.y>=GAME_H-FRAME_H&&Input.held("down")){this.beginTransition("onibus","left",game);return;}
     if(this.state.map==="ufv"&&localX>=168&&localX<=190&&this.player.y<=98&&Input.held("up")){this.beginTransition("cenac","left",game);return;}
     this.state.x=this.player.x; this.state.y=this.player.y; this.updateCamera(dt);
