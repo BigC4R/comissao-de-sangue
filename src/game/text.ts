@@ -18,6 +18,8 @@ export function text(
   ctx.textAlign = align;
   ctx.textBaseline = "top";
   ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = PAL.black;
+  ctx.fillText(s, Math.round(x) + 1, Math.round(y) + 1);
   ctx.fillStyle = PAL[color];
   ctx.fillText(s, Math.round(x), Math.round(y));
 }
