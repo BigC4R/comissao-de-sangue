@@ -42,7 +42,8 @@ export class BattleScene implements Scene {
     if(Input.justPressed("start")||Input.justPressed("interact"))this.activate(game);
     const pointer=Input.takePointer();if(pointer){if(this.mode==="menu"){this.choice=Math.max(0,Math.min(3,Math.floor((pointer.y-103)/10)));this.activate(game);}}
   }
-  private activate(game:Game){\n    this.phaseMessage="";
+  private activate(game:Game){
+    this.phaseMessage="";
     if(this.mode==="menu"){
       if(this.choice===0){this.mode="persuadir";this.subChoice=0;}
       else if(this.choice===1){this.mode="item";this.subChoice=0;}
