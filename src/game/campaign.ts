@@ -1,6 +1,6 @@
 import { GAME_H, GAME_W } from "./config";
 
-export type MapId = "bom-jesus" | "ufv" | "santa-rita" | "fundao" | "santo-antonio" | "cenac" | "onibus";
+export type MapId = "bom-jesus" | "ufv" | "santa-rita" | "fundao" | "santo-antonio" | "cenac" | "onibus" | "centro" | "quatro-pilastras";
 export type Mission = { title: string; map: MapId; objective: string; contact: string; reward: number; dialogue?: string; responseOptions?: string[]; };
 export const MAIN_MISSIONS: Mission[] = [
   { title: "Meta do Mês", map: "bom-jesus", objective: "Converse com Seu Osvaldo no açougue e aceite a meta do mês.", contact: "Seu Osvaldo", reward: 1200, dialogue: "Seu Osvaldo: A meta subiu. Preciso de entregas discretas e clientes novos.", responseOptions: ["ACEITAR A META","PEDIR MAIS PRAZO","NEGOCIAR O REPASSE"] },
@@ -30,6 +30,8 @@ export const MAPS: Record<MapId, {name:string; sceneryId:string; next:MapId}> = 
   "santo-antonio": {name:"SANTO ANTÔNIO • CANTINHO DO CÉU", sceneryId:"santo-antonio", next:"bom-jesus"},
   "cenac": {name:"CENAC", sceneryId:"ufv", next:"ufv"},
   "onibus": {name:"ÔNIBUS", sceneryId:"santa-rita", next:"santa-rita"},
+  "centro": {name:"CENTRO • PRAÇA SILVIANO BRANDÃO", sceneryId:"santa-rita", next:"santa-rita"},
+  "quatro-pilastras": {name:"UFV • QUATRO PILASTRAS E LAGOA", sceneryId:"ufv", next:"ufv"},
 };
 export type CampaignSave = {
   version: 1; started: boolean; mainIndex: number; introDone: boolean; map: MapId;
