@@ -61,6 +61,7 @@ export function loadSave(): CampaignSave | null {
       ...parsed,
       version: 1,
       started: typeof parsed.started === "boolean" ? parsed.started : defaults.started,
+      introDone: typeof parsed.introDone === "boolean" ? parsed.introDone : defaults.introDone,
       map,
       mainIndex: Math.max(-1, Math.min(MAIN_MISSIONS.length, Math.trunc(numeric(parsed.mainIndex, defaults.mainIndex)))),
       completedSide: stringList(parsed.completedSide),
