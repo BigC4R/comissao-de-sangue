@@ -38,8 +38,7 @@ export class PlayScene implements Scene {
   private saveTimer=0;
   private cameraX=0;
   private fadeTimer=0;
-  private readonly transitionDuration=.72;
-  private transitionFrame:HTMLCanvasElement|null=null;
+  private readonly transitionDuration=.9;
   private pendingMap: CampaignSave["map"] | null=null;
   private entrySide: "left"|"right"="left";
   private bagOpen=false;
@@ -56,7 +55,7 @@ export class PlayScene implements Scene {
   update(dt: number, game: Game) {
     playMusic(this.state.suspicion > 65 ? "creepy" : "dungeon");
     this.saveTimer+=dt; if(this.saveTimer>=3){this.persist();this.saveTimer=0;}
-    if(this.fadeTimer>0){this.fadeTimer=Math.max(0,this.fadeTimer-dt);if(this.pendingMap&&this.fadeTimer<this.transitionDuration/2){this.state.map=this.pendingMap;this.player.x=this.entrySide==="left"?1:WORLD_WIDTH-FRAME_W-1;this.player.y=101;this.cameraX=this.entrySide==="left"?0:WORLD_WIDTH-GAME_W;this.state.x=this.player.x;this.state.y=this.player.y;this.state.timeOfDay=this.state.map==="ufv"||this.state.map==="cenac"?"dia":this.state.map==="santa-rita"||this.state.map==="onibus"?"fim-de-tarde":this.state.map==="fundao"?"anoitecer":"noite";this.pendingMap=null;this.persist();}if(this.fadeTimer===0)this.transitionFrame=null;return;}
+    if(this.fadeTimer>0){this.fadeTimer=Math.max(0,this.fadeTimer-dt);if(this.pendingMap&&this.fadeTimer<=this.transitionDuration/2){this.state.map=this.pendingMap;this.player.x=this.entrySide==="left"?1:WORLD_WIDTH-FRAME_W-1;this.player.y=101;this.cameraX=this.entrySide==="left"?0:WORLD_WIDTH-GAME_W;this.state.x=this.player.x;this.state.y=this.player.y;this.state.timeOfDay=this.state.map==="ufv"||this.state.map==="cenac"?"dia":this.state.map==="santa-rita"||this.state.map==="onibus"?"fim-de-tarde":this.state.map==="fundao"?"anoitecer":"noite";this.pendingMap=null;this.persist();}if(this.fadeTimer===0)return;}
     if (Input.justPressed("phone") && !this.pauseOpen) {
       this.phoneOpen = !this.phoneOpen;
       this.activeApp = -1;
@@ -111,7 +110,7 @@ export class PlayScene implements Scene {
     }
     if (this.ending) { if (Input.justPressed("start") || Input.justPressed("back")) this.ending=null; return; }
     if (this.talking) {
-      if (this.state.introDone && this.selectedMission===0 && (Input.justPressed("left")||Input.justPressed("right"))) this.choice=(this.choice+1)%3;
+      const responseOptions=this.currentMission()?.responseOptions??[]; if(responseOptions.length>1&&(Input.justPressed("left")||Input.justPressed("right"))) this.choice=(this.choice+1)%responseOptions.length;
       if (Input.justPressed("back")) this.talking=false;
       else if (Input.justPressed("start") || Input.justPressed("interact")) this.resolveTalk();
       return;
@@ -128,20 +127,22 @@ export class PlayScene implements Scene {
     if (Input.justPressed("back")) { this.pauseOpen=true; this.pauseSelection=0; this.persist(); return; }
     const mission=this.currentMission();
     const confirm=Input.justPressed("interact")||Input.justPressed("start");
-    const near=(x:number)=>Math.abs(this.player.x-x)<30&&this.player.y>=96;
+    this.player.update(dt,this.state.map);
+    const near=(x:number)=>Math.abs(this.player.x-x)<24&&this.player.y>=96;
     const encounters=[
-      {map:"bom-jesus",x:190,unlock:this.state.introDone,name:"CABO RANGEL",sprite:"policial",boss:false,phases:1,mark:"Cabo Rangel: tutorial concluído."},
-      {map:"fundao",x:410,unlock:this.state.mainIndex>=2,name:"TCHACO",sprite:"seita",boss:false,phases:1,mark:"Tchaco: negociação concluída."},
-      {map:"cenac",x:410,unlock:this.state.mainIndex>=6,name:"WENDELL",sprite:"wendell",boss:true,phases:2,mark:"Wendell: chefe derrotado."},
-      {map:"fundao",x:690,unlock:this.state.mainIndex>=8,name:"IRMÃO BENÍCIO",sprite:"benicio",boss:true,phases:3,mark:"Irmão Benício: chefe derrotado."},
+      {map:"bom-jesus",x:190,unlock:this.state.introDone,name:"CABO RANGEL",sprite:"policial",boss:false,phases:1,mark:"Cabo Rangel: tutorial concluído.",question:"Cabo Rangel: Pode explicar estas entregas?",responses:["MOSTRAR DOCUMENTOS","PEDIR MAIS PRAZO","OBSERVAR"]},
+      {map:"fundao",x:410,unlock:this.state.mainIndex>=2,name:"TCHACO",sprite:"tchaco",boss:false,phases:1,mark:"Tchaco: negociação concluída.",question:"Tchaco: Vai confirmar o pedido da seita?",responses:["CONFIRMAR PEDIDO","NEGOCIAR VOLUME","OBSERVAR"]},
+      {map:"cenac",x:410,unlock:this.state.mainIndex>=6,name:"WENDELL",sprite:"wendell",boss:true,phases:2,mark:"Wendell: chefe derrotado.",question:"Wendell: Ainda confia no nosso acordo?",responses:["ACEITAR PARCERIA","EXIGIR GARANTIAS","QUESTIONAR WENDELL"]},
+      {map:"fundao",x:690,unlock:this.state.mainIndex>=8,name:"IRMÃO BENÍCIO",sprite:"benicio",boss:true,phases:3,mark:"Irmão Benício: chefe derrotado.",question:"Irmão Benício: Está pronto para selar o contrato?",responses:["FALAR DO CONTRATO","QUESTIONAR O PEDIDO","OBSERVAR O BENÍCIO"]},
     ] as const;
     const encounter=encounters.find(e=>this.state.map===e.map&&e.unlock&&!this.state.messages.includes(e.mark)&&near(e.x));
-    if(confirm&&encounter){
-      game.setScene(new BattleScene(this.state,(save)=>{if(!save.messages.includes(encounter.mark))save.messages.unshift(encounter.mark);saveCampaign(save);return new PlayScene(save);},{name:encounter.name,spriteId:encounter.sprite,boss:encounter.boss,phases:encounter.phases}));
+    if(encounter){
+      game.setScene(new BattleScene(this.state,(save)=>{if(!save.messages.includes(encounter.mark))save.messages.unshift(encounter.mark);saveCampaign(save);return new PlayScene(save);},{name:encounter.name,spriteId:encounter.sprite,boss:encounter.boss,phases:encounter.phases,question:encounter.question,responses:[...encounter.responses]}));
       return;
     }
-    if ((Input.justPressed("interact")||Input.justPressed("start")) && mission && this.state.map===mission.map) { this.talking=true; this.choice=0; return; }
-    this.player.update(dt,this.state.map);
+    const spots:Record<string,{map:string;x:number}>={"Neide":{map:"santo-antonio",x:145},"Seu Osvaldo":{map:"bom-jesus",x:330},"Profª Sônia":{map:"ufv",x:285},"Tchaco":{map:"fundao",x:410},"Tião":{map:"onibus",x:145},"Dona Fia":{map:"santa-rita",x:155},"Bia":{map:"ufv",x:610},"Wendell":{map:"cenac",x:410},"Betão":{map:"santa-rita",x:410},"Sr. Medeiros":{map:"fundao",x:550},"Seu Zé":{map:"bom-jesus",x:145},"Marlene":{map:"ufv",x:450},"Delegada Helena":{map:"bom-jesus",x:610}};
+    const talkSpot=mission?spots[mission.contact]:undefined;
+    if(confirm&&mission&&talkSpot&&this.state.map===talkSpot.map&&near(talkSpot.x)){this.talking=true;this.choice=0;return;}
     const exits=MAP_EXITS[this.state.map];
     if(this.player.x>=WORLD_WIDTH-FRAME_W-1&&exits?.right){this.beginTransition(exits.right,"left",game);return;}
     if(this.player.x<=1&&exits?.left){this.beginTransition(exits.left,"right",game);return;}
@@ -152,15 +153,15 @@ export class PlayScene implements Scene {
     this.state.x=this.player.x; this.state.y=this.player.y; this.updateCamera(dt);
   }
 
-  private currentMission() { return this.selectedMission===0 ? missionNow(this.state) : SIDE_MISSIONS[this.selectedMission-1] ?? null; }
+  private currentMission() { if(this.selectedMission===0)return missionNow(this.state);const side=SIDE_MISSIONS[this.selectedMission-1]??null;return side&&this.state.completedSide.includes(side.title)?null:side; }
   private updateCamera(dt:number){const left=this.cameraX+GAME_W*.38,right=this.cameraX+GAME_W*.62;let target=this.cameraX;if(this.player.x<left)target=this.player.x-GAME_W*.38;else if(this.player.x>right)target=this.player.x-GAME_W*.62;this.cameraX=Math.max(0,Math.min(WORLD_WIDTH-GAME_W,this.cameraX+(target-this.cameraX)*Math.min(1,dt*8)));}
-  private beginTransition(map:CampaignSave["map"],side:"left"|"right",game:Game){const frame=document.createElement("canvas");frame.width=GAME_W*2;frame.height=GAME_H*2;frame.getContext("2d")?.drawImage(game.canvas,0,0,GAME_W*2,GAME_H*2);this.transitionFrame=frame;this.pendingMap=map;this.entrySide=side;this.fadeTimer=this.transitionDuration;this.persist();}
+  private beginTransition(map:CampaignSave["map"],side:"left"|"right",_game:Game){this.pendingMap=map;this.entrySide=side;this.fadeTimer=this.transitionDuration;this.persist();}
   private persist() { this.state.x=this.player.x; this.state.y=this.player.y; saveCampaign(this.state); }
   private resolveTalk() {
     const mission=this.currentMission(); if(!mission){this.talking=false;return;}
-    if(this.selectedMission>0){const side=SIDE_MISSIONS[this.selectedMission-1]!;finishSideMission(this.state,side);this.state.contacts=Array.from(new Set([...this.state.contacts,mission.contact]));this.state.messages.unshift(mission.contact+": Pedido concluído.");this.talking=false;this.persist();return;}
+    if(this.selectedMission>0){const side=SIDE_MISSIONS[this.selectedMission-1]!;if(!this.state.completedSide.includes(side.title)){const answer=side.responseOptions?.[this.choice]??side.responseOptions?.[0]??"ACEITAR";this.state.choices[side.title]=answer;finishSideMission(this.state,side);this.state.contacts=Array.from(new Set([...this.state.contacts,mission.contact]));this.state.messages.unshift(mission.contact+": "+answer+".");}this.talking=false;this.persist();return;}
     if(!this.state.introDone){this.state.introDone=true;this.state.mainIndex=0;this.state.contacts=Array.from(new Set([...this.state.contacts,"Neide",MAIN_MISSIONS[0]!.contact]));this.state.messages.unshift("Neide: Eu conheço os seus livros.");this.talking=false;this.persist();return;}
-    const labels=["discreto","família","agressivo"];finishMainMission(this.state,labels[this.choice]??labels[0]!);this.state.contacts=Array.from(new Set([...this.state.contacts,mission.contact]));this.state.messages.unshift(mission.contact+": Combinado. Até a próxima.");
+    const answer=mission.responseOptions?.[this.choice]??mission.responseOptions?.[0]??"ACEITAR";finishMainMission(this.state,answer);this.state.contacts=Array.from(new Set([...this.state.contacts,mission.contact]));this.state.messages.unshift(mission.contact+": "+answer+".");
     if(this.state.completedMain.length>=10)this.ending=this.state.suspicion<55&&this.state.money>=18000?"IMPÉRIO":"A QUEDA";this.talking=false;this.persist();
   }
 
@@ -192,7 +193,7 @@ export class PlayScene implements Scene {
       const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"E: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],7,130,3,"gold","left",null);}
     }
     if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
-    if(this.fadeTimer>0&&this.transitionFrame){ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,this.fadeTimer/this.transitionDuration));ctx.imageSmoothingEnabled=false;ctx.drawImage(this.transitionFrame,0,0,GAME_W,GAME_H);ctx.restore();}
+    if(this.fadeTimer>0){const half=this.transitionDuration/2;const alpha=this.fadeTimer>half?(this.transitionDuration-this.fadeTimer)/half:this.fadeTimer/half;ctx.fillStyle="rgba(5,4,11,"+Math.max(0,Math.min(1,alpha))+")";ctx.fillRect(0,0,GAME_W,GAME_H);}
   }
 
   private drawAppIcon(ctx: CanvasRenderingContext2D, index: number, x: number, y: number, selected: boolean) {
@@ -290,10 +291,14 @@ export class PlayScene implements Scene {
     const m=this.currentMission(), body=m?.dialogue??m?.objective??"A conversa terminou.";
     ctx.fillStyle="rgba(5,4,11,.98)";ctx.fillRect(6,72,244,68);ctx.fillStyle=PAL.ghost;ctx.fillRect(6,72,244,2);ctx.fillRect(6,138,244,2);
     text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,78,6,"gold","left",null);
-    const words=body.split(" ");let lines=["",""];for(const word of words){const i=lines[0].length<34?0:1;lines[i]+=(lines[i]?" ":"")+word;}
-    text(ctx,lines[0].slice(0,40),16,94,5,"bone","left",null);text(ctx,lines[1].slice(0,40),16,103,5,"bone","left",null);
-    if(this.selectedMission===0&&this.state.introDone){const choices=["DISCRETO","FAMÍLIA","AGRESSIVO"];text(ctx,"RESPOSTA: "+choices[this.choice],16,115,5,"gold","left",null);text(ctx,"← / → ESCOLHER",16,124,5,"ash","left",null);}
-    text(ctx,"E / A: CONFIRMAR   ESC: VOLTAR",16,132,5,"ghost","left",null);
+    ctx.font='700 6px Arial, "Segoe UI", sans-serif';
+    const lines:string[]=[];let line="";
+    for(const word of body.split(/\s+/)){const candidate=(line+" "+word).trim();if(line&&ctx.measureText(candidate).width>220){lines.push(line);line=word;}else line=candidate;}
+    if(line)lines.push(line);
+    lines.slice(0,2).forEach((part,i)=>text(ctx,part,16,91+i*9,6,"bone","left",null));
+    const options=m?.responseOptions??[];
+    if(options.length){text(ctx,"RESPOSTA "+(this.choice+1)+"/"+options.length,16,111,6,"ash","left",null);text(ctx,options[this.choice]??options[0]!,16,120,7,"gold","left",null);text(ctx,"← / → TROCAR   E: CONFIRMAR",16,131,6,"ghost","left",null);}
+    else text(ctx,"E: CONTINUAR   ESC: VOLTAR",16,128,6,"ghost","left",null);
   }
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-Math.round(this.cameraX),0);
@@ -303,8 +308,7 @@ export class PlayScene implements Scene {
     drawParallaxLayers(ctx,this.state.map,time,this.cameraX);
     for(let screen=firstScreen;screen<=lastScreen;screen++)drawZoneDetails(ctx,this.state.map,screen,time,this.state.timeOfDay==="noite"||this.state.timeOfDay==="madrugada");
     drawZoneCrossfade(ctx,this.state.map,this.player.x,this.cameraX);
-    const mission=this.currentMission();const person=mission?.contact==="Neide"?"vitima1":mission?.contact==="Wendell"?"wendell":mission?.contact==="Tchaco"?"seita":mission?.contact?.includes("Delegada")?"policiala":mission?.contact==="Seu Osvaldo"?"dono":mission?.contact?.includes("Sônia")?"professora":"vitima2";const npc=CHARACTERS.find(c=>c.id===person);if(npc&&mission&&this.state.map===mission.map)ctx.drawImage(chibiFrame(npc,"down","idle",Math.floor(time*2)),GAME_W+151,101);
-    const residents:Record<string,{id:string;x:number}[]>={"ufv":[{id:"professora",x:285},{id:"vitima2",x:610}],"santa-rita":[{id:"vitima2",x:155},{id:"policiala",x:610}],"fundao":[{id:"seita",x:150},{id:"seita",x:420},{id:"benicio",x:690}],"santo-antonio":[{id:"vitima1",x:145},{id:"esposa",x:420},{id:"filho",x:600}],"cenac":[{id:"professora",x:150},{id:"wendell",x:410}],"onibus":[{id:"vitima2",x:145},{id:"dono",x:430}],"bom-jesus":[{id:"dono",x:330}]};
+    const residents:Record<string,{id:string;x:number}[]>={"ufv":[{id:"sonia",x:285},{id:"bia",x:610},{id:"marlene",x:450}],"santa-rita":[{id:"dona-fia",x:155},{id:"betao",x:410},{id:"policiala",x:610}],"fundao":[{id:"seita",x:150},{id:"tchaco",x:410},{id:"medeiros",x:550},{id:"benicio",x:690}],"santo-antonio":[{id:"vitima1",x:145},{id:"esposa",x:420},{id:"filho",x:600}],"cenac":[{id:"professora",x:150},{id:"wendell",x:410}],"onibus":[{id:"tiao",x:145},{id:"vitima2",x:430}],"bom-jesus":[{id:"seu-ze",x:145},{id:"dono",x:330},{id:"policiala",x:610}]};
     for(const resident of residents[this.state.map]??[]){const character=CHARACTERS.find(c=>c.id===resident.id);if(character)ctx.drawImage(chibiFrame(character,"down","idle",Math.floor(time*2)),resident.x,101);}
     if(this.state.map==="bom-jesus"&&this.state.introDone&&!this.caboBattleDone){const cabo=CHARACTERS.find(c=>c.id==="policial");if(cabo)ctx.drawImage(chibiFrame(cabo,"down","idle",Math.floor(time*2)),190,101);}
     if(withPlayer)this.player.draw(ctx,time);if(this.state.map==="bom-jesus"&&!this.state.introDone)for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);drawDungeonForeground(ctx);ctx.restore();}ctx.restore();
