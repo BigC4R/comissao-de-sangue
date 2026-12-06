@@ -98,6 +98,7 @@ export class MainMenuScene implements Scene {
         this.page = "main";
         return;
       }
+      return;
     }
 
     if (this.page === "main" && (Input.justPressed("up") || Input.justPressed("down"))) {
