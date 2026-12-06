@@ -96,7 +96,7 @@ export function drawZoneDetails(ctx:CanvasRenderingContext2D,map:MapId,screen:nu
   }
   if(night&&getSettings().dynamicLighting){
     const lights=group==="fundao"||group==="santo-antonio"||group==="bom-jesus";
-    if(lights)for(let i=0;i<5;i++){const lx=x+24+i*47,ly=54+(i%3)*11;const glow=getSettings().reduceFlashes?.5:.5+Math.sin(time*2+i)*.12;pixel(ctx,lx,ly,4,4,"rgba(255,215,112,"+glow+")");}
+    if(lights)for(let i=0;i<5;i++){const lx=x+24+i*47,ly=54+(i%3)*11;const glow=getSettings().reduceFlashes ? 0.5 : 0.5+Math.sin(time*2+i)*0.12;pixel(ctx,lx,ly,4,4,"rgba(255,215,112,"+glow+")");}
   }
   ctx.restore();
 }
