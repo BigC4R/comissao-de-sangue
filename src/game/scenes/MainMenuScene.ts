@@ -3,7 +3,7 @@ import type { Game } from "../engine";
 import { Input } from "../input";
 import { PAL } from "../palette";
 import { text } from "../text";
-import { playMusic, MUSIC_TRACKS, setMusicVolume, toggleMusicMute, isMusicMuted } from "../music";
+import { playMusic, MUSIC_TRACKS, setMusicVolume, toggleMusicMute, isMusicMuted, getMusicVolume } from "../music";
 import { ufv } from "../scenery/ufv";
 import type { Scene } from "./Scene";
 import { ButcherScene } from "./ButcherScene";
@@ -60,14 +60,46 @@ export class MainMenuScene implements Scene {
   private page: Page = "main";
   private selected = 0;
   private playSelected = 0;
-  private volume = 55;
+  private volume = Math.round(getMusicVolume() * 100);
   private creditsOffset = 0;
 
   update(_dt: number, game: Game) {
     playMusic("haunted");
     const pointer = Input.takePointer();
+    if (pointer) {
+      if (this.page === "main" && pointer.y >= 48 && pointer.y < 120) {
+        this.selected = Math.max(0, Math.min(3, Math.floor((pointer.y - 48) / 18)));
+        if (pointer.x >= 39 && pointer.x <= 217) this.activate(game);
+        return;
+      }
+      if (this.page === "play" && pointer.x >= 42 && pointer.x <= 214) {
+        if (pointer.y >= 68 && pointer.y <= 86) this.playSelected = 0;
+        else if (pointer.y >= 91 && pointer.y <= 109) this.playSelected = 1;
+        else return;
+        this.startSelected(game);
+        return;
+      }
+      if (this.page === "options") {
+        if (pointer.y >= 80 && pointer.y <= 94 && pointer.x >= 58 && pointer.x <= 198) {
+          this.volume = Math.round(Math.max(0, Math.min(1, (pointer.x - 60) / 136)) * 100);
+          setMusicVolume(this.volume / 100);
+          return;
+        }
+        if (pointer.y >= 108 && pointer.y <= 122 && pointer.x >= 52 && pointer.x <= 204) {
+          toggleMusicMute();
+          return;
+        }
+      }
+      if (this.page === "credits" && pointer.y >= 116 && pointer.y <= 138) {
+        this.creditsOffset = Math.min(MUSIC_TRACKS.length - 1, this.creditsOffset + 1);
+        return;
+      }
+      if (this.page === "exit" && pointer.x >= 39 && pointer.x <= 217) {
+        this.page = "main";
+        return;
+      }
+    }
 
-    // As setas mudam o destaque imediatamente; Enter/Espaço abre a opção.
     if (this.page === "main" && (Input.justPressed("up") || Input.justPressed("down"))) {
       this.selected = (this.selected + (Input.justPressed("down") ? 1 : ITEMS.length - 1)) % ITEMS.length;
       return;
@@ -75,11 +107,6 @@ export class MainMenuScene implements Scene {
     if (this.page === "play") {
       if (Input.justPressed("up") || Input.justPressed("down")) this.playSelected = 1 - this.playSelected;
       if (Input.justPressed("start")) this.startSelected(game);
-      return;
-    }
-    if (pointer && this.page === "main" && pointer.y >= 48 && pointer.y <= 119) {
-      this.selected = Math.max(0, Math.min(3, Math.floor((pointer.y - 48) / 18)));
-      if (pointer.x >= 39 && pointer.x <= 217) this.activate(game);
       return;
     }
     if (Input.justPressed("back")) {
@@ -92,7 +119,10 @@ export class MainMenuScene implements Scene {
     if (this.page === "options" && Input.justPressed("right")) {
       this.volume = Math.min(100, this.volume + 5); setMusicVolume(this.volume / 100); return;
     }
-    if (this.page === "credits" && Input.justPressed("down")) { this.creditsOffset = Math.min(4, this.creditsOffset + 1); return; }
+    if (this.page === "credits" && Input.justPressed("down")) {
+      this.creditsOffset = Math.min(MUSIC_TRACKS.length - 1, this.creditsOffset + 1);
+      return;
+    }
     if (Input.justPressed("start")) this.activate(game);
   }
 
