@@ -120,9 +120,17 @@ export class PlayScene implements Scene {
     }
     if (Input.justPressed("back")) { this.pauseOpen=true; this.pauseSelection=0; this.persist(); return; }
     const mission=this.currentMission();
-    if((Input.justPressed("interact")||Input.justPressed("start"))&&this.state.map==="bom-jesus"&&this.state.introDone&&!this.caboBattleDone&&this.player.x>=165&&this.player.x<=225&&this.player.y>=97){
-      this.caboBattleDone=true;
-      game.setScene(new BattleScene(this.state,(save)=>{if(!save.messages.includes("Cabo Rangel: tutorial concluído."))save.messages.unshift("Cabo Rangel: tutorial concluído.");saveCampaign(save);return new PlayScene(save);}));
+    const confirm=Input.justPressed("interact")||Input.justPressed("start");
+    const near=(x:number)=>Math.abs(this.player.x-x)<30&&this.player.y>=96;
+    const encounters=[
+      {map:"bom-jesus",x:190,unlock:this.state.introDone,name:"CABO RANGEL",sprite:"policial",boss:false,phases:1,mark:"Cabo Rangel: tutorial concluído."},
+      {map:"fundao",x:410,unlock:this.state.mainIndex>=2,name:"TCHACO",sprite:"seita",boss:false,phases:1,mark:"Tchaco: negociação concluída."},
+      {map:"cenac",x:410,unlock:this.state.mainIndex>=6,name:"WENDELL",sprite:"wendell",boss:true,phases:2,mark:"Wendell: chefe derrotado."},
+      {map:"fundao",x:690,unlock:this.state.mainIndex>=8,name:"IRMÃO BENÍCIO",sprite:"benicio",boss:true,phases:3,mark:"Irmão Benício: chefe derrotado."},
+    ] as const;
+    const encounter=encounters.find(e=>this.state.map===e.map&&e.unlock&&!this.state.messages.includes(e.mark)&&near(e.x));
+    if(confirm&&encounter){
+      game.setScene(new BattleScene(this.state,(save)=>{if(!save.messages.includes(encounter.mark))save.messages.unshift(encounter.mark);saveCampaign(save);return new PlayScene(save);},{name:encounter.name,spriteId:encounter.sprite,boss:encounter.boss,phases:encounter.phases}));
       return;
     }
     if ((Input.justPressed("interact")||Input.justPressed("start")) && mission && this.state.map===mission.map) { this.talking=true; this.choice=0; return; }
@@ -144,7 +152,7 @@ export class PlayScene implements Scene {
   private resolveTalk() {
     const mission=this.currentMission(); if(!mission){this.talking=false;return;}
     if(this.selectedMission>0){const side=SIDE_MISSIONS[this.selectedMission-1]!;finishSideMission(this.state,side);this.state.contacts=Array.from(new Set([...this.state.contacts,mission.contact]));this.state.messages.unshift(mission.contact+": Pedido concluído.");this.talking=false;this.persist();return;}
-    if(!this.state.introDone){this.state.introDone=true;this.state.mainIndex=0;this.state.map=MAIN_MISSIONS[0]!.map;this.state.contacts=Array.from(new Set([...this.state.contacts,"Neide",MAIN_MISSIONS[0]!.contact]));this.state.messages.unshift("Neide: Eu conheço os seus livros.");this.talking=false;this.persist();return;}
+    if(!this.state.introDone){this.state.introDone=true;this.state.mainIndex=0;this.state.contacts=Array.from(new Set([...this.state.contacts,"Neide",MAIN_MISSIONS[0]!.contact]));this.state.messages.unshift("Neide: Eu conheço os seus livros.");this.talking=false;this.persist();return;}
     const labels=["discreto","família","agressivo"];finishMainMission(this.state,labels[this.choice]??labels[0]!);this.state.contacts=Array.from(new Set([...this.state.contacts,mission.contact]));this.state.messages.unshift(mission.contact+": Combinado. Até a próxima.");
     if(this.state.completedMain.length>=10)this.ending=this.state.suspicion<55&&this.state.money>=18000?"IMPÉRIO":"A QUEDA";this.talking=false;this.persist();
   }
@@ -258,7 +266,15 @@ export class PlayScene implements Scene {
     }
   }
 
-  private drawTalk(ctx:CanvasRenderingContext2D){const m=this.currentMission();ctx.fillStyle="rgba(8,7,16,.95)";ctx.fillRect(8,82,240,59);ctx.fillStyle=PAL.ghost;ctx.fillRect(8,82,240,2);text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,88,4,"gold","left",null);text(ctx,(m?.objective??"A conversa terminou.").slice(0,48),16,100,3,"bone","left",null);if(this.selectedMission===0&&this.state.introDone){const choices=["DISCRETO","FAMÍLIA","AGRESSIVO"];text(ctx,"RESPOSTA: "+choices[this.choice],16,111,3,"gold","left",null);text(ctx,"← / → ESCOLHER",16,119,2,"ash","left",null);}text(ctx,"E / A: CONFIRMAR  ESC: VOLTAR",16,132,3,"ghost","left",null);}
+  private drawTalk(ctx:CanvasRenderingContext2D){
+    const m=this.currentMission(), body=m?.objective??"A conversa terminou.";
+    ctx.fillStyle="rgba(5,4,11,.98)";ctx.fillRect(6,72,244,68);ctx.fillStyle=PAL.ghost;ctx.fillRect(6,72,244,2);ctx.fillRect(6,138,244,2);
+    text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,78,6,"gold","left",null);
+    const words=body.split(" ");let lines=["",""];for(const word of words){const i=lines[0].length<34?0:1;lines[i]+=(lines[i]?" ":"")+word;}
+    text(ctx,lines[0].slice(0,40),16,94,5,"bone","left",null);text(ctx,lines[1].slice(0,40),16,103,5,"bone","left",null);
+    if(this.selectedMission===0&&this.state.introDone){const choices=["DISCRETO","FAMÍLIA","AGRESSIVO"];text(ctx,"RESPOSTA: "+choices[this.choice],16,115,5,"gold","left",null);text(ctx,"← / → ESCOLHER",16,124,5,"ash","left",null);}
+    text(ctx,"E / A: CONFIRMAR   ESC: VOLTAR",16,132,5,"ghost","left",null);
+  }
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-Math.round(this.cameraX),0);
     for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else scene?.draw(ctx,time);ctx.restore();}
