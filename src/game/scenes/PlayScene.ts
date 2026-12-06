@@ -56,15 +56,15 @@ export class PlayScene implements Scene {
     playMusic(this.state.suspicion > 65 ? "creepy" : "dungeon");
     this.saveTimer+=dt; if(this.saveTimer>=3){this.persist();this.saveTimer=0;}
     if(this.fadeTimer>0){this.fadeTimer=Math.max(0,this.fadeTimer-dt);if(this.pendingMap&&this.fadeTimer<=this.transitionDuration/2){this.state.map=this.pendingMap;this.player.x=this.entrySide==="left"?12:WORLD_WIDTH-FRAME_W-12;this.player.y=101;this.cameraX=this.entrySide==="left"?0:WORLD_WIDTH-GAME_W;this.state.x=this.player.x;this.state.y=this.player.y;this.state.timeOfDay=this.state.map==="ufv"||this.state.map==="cenac"?"dia":this.state.map==="santa-rita"||this.state.map==="onibus"?"fim-de-tarde":this.state.map==="fundao"?"anoitecer":"noite";this.pendingMap=null;this.persist();}if(this.fadeTimer===0)return;}
-    if (Input.justPressed("phone") && !this.pauseOpen) {
+    if (Input.justPressed("phone") && !this.pauseOpen && !this.talking && !this.ending && !this.bagOpen) {
       this.phoneOpen = !this.phoneOpen;
       this.activeApp = -1;
       return;
     }
-    if(Input.justPressed("inventory")){this.bagOpen=!this.bagOpen;return;}
-    if(this.bagOpen){if(Input.justPressed("back")||Input.justPressed("inventory"))this.bagOpen=false;return;}
+    if(Input.justPressed("inventory")){if(this.bagOpen)this.bagOpen=false;else if(!this.phoneOpen&&!this.pauseOpen&&!this.talking&&!this.ending)this.bagOpen=true;return;}
+    if(this.bagOpen){if(Input.justPressed("back"))this.bagOpen=false;return;}
     const pointer = Input.takePointer();
-    if (pointer && !this.phoneOpen && pointer.x >= 193 && pointer.y <= 18) {
+    if (pointer && !this.phoneOpen && !this.bagOpen && !this.pauseOpen && !this.talking && !this.ending && pointer.x >= 193 && pointer.y <= 18) {
       this.phoneOpen = true;
       this.activeApp = -1;
       return;
