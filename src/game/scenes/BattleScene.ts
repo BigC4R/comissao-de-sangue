@@ -9,9 +9,9 @@ import { saveCampaign, type CampaignSave } from "../campaign";
 import type { Scene } from "./Scene";
 
 type Mode="menu"|"persuadir"|"item"|"dodge"|"result";
-export type BattleOpponent={name:string;spriteId:string;boss:boolean;phases:number};
+export type BattleOpponent={name:string;spriteId:string;boss:boolean;phases:number;question?:string;responses?:string[]};
 const ACTIONS=["PERSUADIR","ITEM","ENROLAR","FUGIR"];
-const SALES=["ELOGIAR","OFERECER DESCONTO","OBSERVAR"];
+const DEFAULT_RESPONSES=["ELOGIAR","OFERECER DESCONTO","OBSERVAR"];
 export class BattleScene implements Scene {
   private mode:Mode="menu"; private choice=0; private subChoice=0;
   private patience=82; private interest=18; private irritation=8; private observed=false;
@@ -35,12 +35,12 @@ export class BattleScene implements Scene {
       if(this.dodgeTime<=0){this.mode="menu";this.choice=0;this.bullets=[];this.nextFast=false;}
       return;
     }
-    if(Input.justPressed("back")){if(this.mode==="menu"){this.mode="result";this.result="NEGOCIAÇÃO ENCERRADA";}else this.mode="menu";return;}
+    if(Input.justPressed("back")){if(this.opponent.boss)return;if(this.mode==="menu"){this.mode="result";this.result="NEGOCIAÇÃO ENCERRADA";}else this.mode="menu";return;}
     if(Input.justPressed("up")||Input.justPressed("left"))this.subChoice=Math.max(0,this.subChoice-1);
-    if(Input.justPressed("down")||Input.justPressed("right"))this.subChoice=Math.min((this.mode==="menu"?3:this.mode==="persuadir"?2:Math.max(0,this.save.inventory.length-1)),this.subChoice+1);
+    if(Input.justPressed("down")||Input.justPressed("right"))this.subChoice=Math.min((this.mode==="menu"?(this.opponent.boss?2:3):this.mode==="persuadir"?(this.opponent.responses??DEFAULT_RESPONSES).length-1:Math.max(0,this.save.inventory.length-1)),this.subChoice+1);
     if(this.mode==="menu")this.choice=this.subChoice;
     if(Input.justPressed("start")||Input.justPressed("interact"))this.activate(game);
-    const pointer=Input.takePointer();if(pointer){if(this.mode==="menu"){this.choice=Math.max(0,Math.min(3,Math.floor((pointer.y-103)/10)));this.activate(game);}}
+    const pointer=Input.takePointer();if(pointer){if(this.mode==="menu"){this.choice=Math.max(0,Math.min(this.opponent.boss?2:3,Math.floor((pointer.y-103)/10)));this.activate(game);}}
   }
   private activate(game:Game){
     this.phaseMessage="";
@@ -90,13 +90,13 @@ export class BattleScene implements Scene {
       text(ctx,"DESVIE DAS OBJEÇÕES!  ← ↑ ↓ →",128,123,3,"bone");
     }else{
       ctx.fillStyle="#09080f";ctx.fillRect(8,67,240,37);ctx.fillStyle="#8d8995";ctx.fillRect(8,67,240,2);
-      text(ctx,this.mode==="result"?this.result:this.mode==="persuadir"?"ESCOLHA COMO CONVERSAR":this.mode==="item"?"ESCOLHA UM ITEM":this.phaseMessage|| (this.interest>=50?this.opponent.name+" parece interessado.":this.opponent.name+": Tem certeza que isso vale a pena?"),16,75,3,"bone","left",null);
+      text(ctx,this.mode==="result"?this.result:this.mode==="persuadir"?"ESCOLHA COMO CONVERSAR":this.mode==="item"?"ESCOLHA UM ITEM":this.phaseMessage|| (this.interest>=50?this.opponent.name+" parece interessado.":(this.opponent.question??this.opponent.name+": Tem certeza que isso vale a pena?")),16,75,3,"bone","left",null);
       if(this.observed)text(ctx,"INTERESSE "+this.interest+"  IRRITAÇÃO "+this.irritation,16,86,2,"gold","left",null);
       else text(ctx,"OBSERVAR revela interesse e irritação.",16,86,2,"ash","left",null);
       if(this.mode==="menu"||this.mode==="persuadir"||this.mode==="item"){
-        const rows=this.mode==="menu"?ACTIONS:this.mode==="persuadir"?SALES:this.save.inventory.slice(0,4);
+        const rows=this.mode==="menu"?(this.opponent.boss?ACTIONS.slice(0,3):ACTIONS):this.mode==="persuadir"?(this.opponent.responses??DEFAULT_RESPONSES):this.save.inventory.slice(0,4);
         const y0=this.mode==="menu"?105:107;
-        rows.forEach((row,i)=>{const x=this.mode==="menu"?8+i*61:14, w=this.mode==="menu"?58:228;
+        rows.forEach((row,i)=>{const menuWidth=rows.length===3?76:58;const gap=rows.length===3?6:3;const x=this.mode==="menu"?8+i*(menuWidth+gap):14, w=this.mode==="menu"?menuWidth:228;
           const selected=this.mode==="menu"?i===this.choice:i===this.subChoice;
           ctx.fillStyle=selected?"#315c4d":"#271f32";ctx.fillRect(x,y0+(this.mode==="menu"?0:i*9),w,this.mode==="menu"?28:8);
           ctx.fillStyle=selected?PAL.gold:"#766b80";ctx.fillRect(x,y0+(this.mode==="menu"?0:i*9),w,1);
