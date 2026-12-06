@@ -137,7 +137,7 @@ export class PlayScene implements Scene {
     ] as const;
     const encounter=encounters.find(e=>this.state.map===e.map&&e.unlock&&!this.state.messages.includes(e.mark)&&near(e.x));
     if(encounter){
-      game.setScene(new BattleScene(this.state,(save)=>{if(!save.messages.includes(encounter.mark))save.messages.unshift(encounter.mark);saveCampaign(save);return new PlayScene(save);},{name:encounter.name,spriteId:encounter.sprite,boss:encounter.boss,phases:encounter.phases,question:encounter.question,responses:[...encounter.responses]}));
+      game.setScene(new BattleScene(this.state,(save)=>{saveCampaign(save);return new PlayScene(save);},{name:encounter.name,spriteId:encounter.sprite,boss:encounter.boss,phases:encounter.phases,question:encounter.question,responses:[...encounter.responses],completionMark:encounter.mark}));
       return;
     }
     const spots:Record<string,{map:string;x:number}>={"Neide":{map:"santo-antonio",x:145},"Seu Osvaldo":{map:"bom-jesus",x:330},"Profª Sônia":{map:"ufv",x:285},"Tchaco":{map:"fundao",x:410},"Tião":{map:"onibus",x:145},"Dona Fia":{map:"santa-rita",x:155},"Bia":{map:"ufv",x:610},"Wendell":{map:"cenac",x:410},"Betão":{map:"santa-rita",x:410},"Sr. Medeiros":{map:"fundao",x:550},"Seu Zé":{map:"bom-jesus",x:145},"Marlene":{map:"ufv",x:450},"Delegada Helena":{map:"bom-jesus",x:610}};
