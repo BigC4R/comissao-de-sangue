@@ -232,10 +232,10 @@ export class PlayScene implements Scene {
       ctx.fillStyle = PAL.gold; ctx.fillRect(175, 3, 77, 1); ctx.fillRect(175, 20, 77, 1);
       ctx.fillStyle = PAL.moss; ctx.fillRect(177, 5, 73, 14);
       text(ctx, "E  CELULAR", 213, 9, 6, "bone", "center", null);
-      const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,126,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"F: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],7,130,3,"gold","left",null);}
+      const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(3,30,Math.min(220,GAME_W-6),15);text(ctx,this.state.map===mission.map?"F: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],7,34,3,"gold","left",null);}
       const localX=this.player.x%GAME_W;
       const route=this.state.map==="santa-rita"&&localX>=130&&localX<=170?"↑ / E: ESTRADA DO FUNDÃO":this.state.map==="santa-rita"&&localX>=205&&localX<=240?"E: PRAÇA SILVIANO BRANDÃO":this.state.map==="ufv"&&localX>=18&&localX<=52?"E: QUATRO PILASTRAS":null;
-      if(route){ctx.fillStyle=PAL.black;ctx.fillRect(4,112,Math.min(200,GAME_W-8),10);text(ctx,route,8,115,2,"bone","left",null);}
+      if(route){ctx.fillStyle=PAL.black;ctx.fillRect(4,52,Math.min(200,GAME_W-8),10);text(ctx,route,8,55,2,"bone","left",null);}
     }
     if(this.talking)this.drawTalk(ctx); if(this.ending)this.drawEnding(ctx); if(this.pauseOpen)this.drawPause(ctx); if(this.bagOpen)this.drawBag(ctx);
     if(this.fadeTimer>0){const half=this.transitionDuration/2;const progress=this.fadeTimer>half?(this.transitionDuration-this.fadeTimer)/half:this.fadeTimer/half;const eased=progress*progress*(3-2*progress);ctx.fillStyle="rgba(5,4,11,"+Math.max(0,Math.min(1,eased))+")";ctx.fillRect(0,0,GAME_W,GAME_H);}
@@ -334,16 +334,17 @@ export class PlayScene implements Scene {
 
   private drawTalk(ctx:CanvasRenderingContext2D){
     const m=this.currentMission(), body=m?.dialogue??m?.objective??"A conversa terminou.";
-    ctx.fillStyle="rgba(5,4,11,.98)";ctx.fillRect(6,72,244,68);ctx.fillStyle=PAL.ghost;ctx.fillRect(6,72,244,2);ctx.fillRect(6,138,244,2);
-    text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,78,6,"gold","left",null);
+    // No modo horizontal do celular, a legenda fica entre os controles laterais.
+    ctx.fillStyle="rgba(5,4,11,.98)";ctx.fillRect(29,14,221,68);ctx.fillStyle=PAL.ghost;ctx.fillRect(29,14,221,2);ctx.fillRect(29,80,221,2);
+    text(ctx,(m?.contact??"CONTATO").toUpperCase(),38,20,6,"gold","left",null);
     ctx.font='700 6px Arial, "Segoe UI", sans-serif';
     const lines:string[]=[];let line="";
-    for(const word of body.split(/\s+/)){const candidate=(line+" "+word).trim();if(line&&ctx.measureText(candidate).width>220){lines.push(line);line=word;}else line=candidate;}
+    for(const word of body.split(/\s+/)){const candidate=(line+" "+word).trim();if(line&&ctx.measureText(candidate).width>190){lines.push(line);line=word;}else line=candidate;}
     if(line)lines.push(line);
-    lines.slice(0,2).forEach((part,i)=>text(ctx,part,16,91+i*9,6,"bone","left",null));
+    lines.slice(0,2).forEach((part,i)=>text(ctx,part,38,33+i*9,6,"bone","left",null));
     const options=m?.responseOptions??[];
-    if(options.length){text(ctx,"RESPOSTA "+(this.choice+1)+"/"+options.length,16,111,6,"ash","left",null);text(ctx,options[this.choice]??options[0]!,16,120,7,"gold","left",null);text(ctx,"← / → TROCAR   E: CONFIRMAR",16,131,6,"ghost","left",null);}
-    else text(ctx,"E: CONTINUAR   ESC: VOLTAR",16,128,6,"ghost","left",null);
+    if(options.length){text(ctx,"RESPOSTA "+(this.choice+1)+"/"+options.length,38,53,6,"ash","left",null);text(ctx,options[this.choice]??options[0]!,38,62,7,"gold","left",null);text(ctx,"← / → TROCAR   E: CONFIRMAR",38,73,6,"ghost","left",null);}
+    else text(ctx,"E: CONTINUAR   ESC: VOLTAR",38,70,6,"ghost","left",null);
   }
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-(getSettings().pixelPerfectCamera?Math.round(this.cameraX):this.cameraX),0);
