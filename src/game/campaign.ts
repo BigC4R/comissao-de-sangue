@@ -46,16 +46,33 @@ export function freshSave(): CampaignSave {
 export function loadSave(): CampaignSave | null {
   try {
     const value = localStorage.getItem(KEY);
-    if (!value) return null;
+    if (!value || value.length > 50000) return null;
     const parsed = JSON.parse(value) as Partial<CampaignSave>;
-    if (parsed.version !== 1) return null;
+    if (!parsed || typeof parsed !== "object" || parsed.version !== 1) return null;
     const defaults = freshSave();
     const map = typeof parsed.map === "string" && Object.prototype.hasOwnProperty.call(MAPS, parsed.map) ? parsed.map as MapId : defaults.map;
     const times = ["manha", "dia", "fim-de-tarde", "anoitecer", "noite", "madrugada"] as const;
     const timeOfDay = times.includes(parsed.timeOfDay as typeof times[number]) ? parsed.timeOfDay as CampaignSave["timeOfDay"] : defaults.timeOfDay;
-    const stringList = (items: unknown) => Array.isArray(items) ? items.filter((item): item is string => typeof item === "string") : [];
+    const cleanList = (items: unknown, maxItems: number, maxLength: number, allowed?: Set<string>) => {
+      if (!Array.isArray(items)) return [];
+      const cleaned = items.filter((item): item is string =>
+        typeof item === "string" && item.trim().length > 0 && (!allowed || allowed.has(item)),
+      ).map((item) => item.slice(0, maxLength));
+      return Array.from(new Set(cleaned)).slice(0, maxItems);
+    };
+    const allowedMain = new Set(MAIN_MISSIONS.map((mission) => mission.title));
+    const allowedSide = new Set(SIDE_MISSIONS.map((mission) => mission.title));
+    const completedMain = cleanList(parsed.completedMain, MAIN_MISSIONS.length, 100, allowedMain);
+    const completedSide = cleanList(parsed.completedSide, SIDE_MISSIONS.length, 100, allowedSide);
+    const contacts = cleanList(parsed.contacts, 64, 60);
+    const messages = cleanList(parsed.messages, 100, 240);
+    const inventory = cleanList(parsed.inventory, 32, 64);
+    const allowedChoices = new Set([...allowedMain, ...allowedSide]);
     const choices = parsed.choices && typeof parsed.choices === "object" && !Array.isArray(parsed.choices)
-      ? Object.fromEntries(Object.entries(parsed.choices).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
+      ? Object.fromEntries(Object.entries(parsed.choices)
+          .filter((entry): entry is [string, string] => allowedChoices.has(entry[0]) && typeof entry[1] === "string")
+          .slice(0, MAIN_MISSIONS.length + SIDE_MISSIONS.length)
+          .map(([key, choice]) => [key, choice.slice(0, 120)]))
       : {};
     const numeric = (value: unknown, fallback: number) => typeof value === "number" && Number.isFinite(value) ? value : fallback;
     return {
@@ -66,13 +83,13 @@ export function loadSave(): CampaignSave | null {
       introDone: typeof parsed.introDone === "boolean" ? parsed.introDone : defaults.introDone,
       map,
       mainIndex: Math.max(-1, Math.min(MAIN_MISSIONS.length, Math.trunc(numeric(parsed.mainIndex, defaults.mainIndex)))),
-      completedSide: stringList(parsed.completedSide),
-      completedMain: stringList(parsed.completedMain),
+      completedSide,
+      completedMain,
       choices,
-      inventory: stringList(parsed.inventory),
-      contacts: stringList(parsed.contacts),
-      messages: stringList(parsed.messages),
-      money: Math.max(0, numeric(parsed.money, defaults.money)),
+      inventory,
+      contacts,
+      messages,
+      money: Math.max(0, Math.min(1_000_000_000, numeric(parsed.money, defaults.money))),
       suspicion: Math.max(0, Math.min(100, numeric(parsed.suspicion, defaults.suspicion))),
       family: Math.max(0, Math.min(100, numeric(parsed.family, defaults.family))),
       x: Math.max(0, Math.min(GAME_W * 3 - 16, numeric(parsed.x, defaults.x))),
