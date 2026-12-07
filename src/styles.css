@@ -482,10 +482,10 @@
   }
 
   .touch-dpad {
-    top: max(12px, env(safe-area-inset-top));
-    right: auto;
-    bottom: auto;
-    left: max(14px, env(safe-area-inset-left));
+    top: auto;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: auto;
     transform: none;
   }
 
