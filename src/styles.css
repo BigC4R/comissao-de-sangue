@@ -365,3 +365,74 @@
     --touch-size: clamp(40px, 11vw, 52px);
   }
 }
+
+/* Em retrato, orientar o jogador a girar o aparelho antes de iniciar. */
+@media (orientation: portrait) and (pointer: coarse) {
+  .game-view {
+    inset: 0;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .touch-controls {
+    inset: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .touch-controls::after {
+    content: "↻\\A VIRE O CELULAR\\A PARA JOGAR";
+    position: absolute;
+    inset: 18px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--foreground);
+    background: rgb(8 7 16 / 94%);
+    color: var(--foreground);
+    font-family: var(--font-pixel), monospace;
+    font-size: clamp(13px, 4vw, 21px);
+    line-height: 2;
+    text-align: center;
+    white-space: pre;
+    pointer-events: auto;
+  }
+
+  .touch-dpad,
+  .touch-controls > .touch-button {
+    display: none;
+  }
+}
+
+/* Em paisagem, manter os comandos acessíveis nas bordas sem ocupar tanto da cena. */
+@media (orientation: landscape) and (pointer: coarse) {
+  .touch-controls {
+    --touch-size: clamp(40px, 10vh, 48px);
+  }
+
+  .touch-dpad {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(14px, env(safe-area-inset-left));
+  }
+
+  .touch-action,
+  .touch-phone,
+  .touch-inventory {
+    right: max(16px, env(safe-area-inset-right));
+  }
+
+  .touch-action {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--touch-size));
+  }
+
+  .touch-phone {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--touch-size) * 2.35);
+  }
+
+  .touch-inventory {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--touch-size) * 3.7);
+  }
+}
