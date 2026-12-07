@@ -311,3 +311,57 @@
 @media (max-height: 300px) {
   .touch-controls { --touch-size: 38px; }
 }
+
+/* Jogo em retrato: área de jogo em cima e controles grandes abaixo, sem cobrir a cena. */
+@media (orientation: portrait) and (pointer: coarse) {
+  .game-view {
+    inset: env(safe-area-inset-top) 0 auto;
+    width: 100%;
+    height: 56.25vw;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .touch-controls {
+    --touch-size: clamp(54px, 16vw, 68px);
+    inset: calc(56.25vw + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);
+    border-top: 4px solid var(--foreground);
+    background: linear-gradient(180deg, oklch(0.19 0.04 300), oklch(0.12 0.03 300));
+  }
+
+  .touch-dpad {
+    top: 50%;
+    bottom: auto;
+    left: max(20px, env(safe-area-inset-left));
+    transform: translateY(-50%);
+  }
+
+  .touch-button {
+    font-size: clamp(18px, 5vw, 24px);
+  }
+
+  .touch-inventory,
+  .touch-phone,
+  .touch-action {
+    right: max(22px, env(safe-area-inset-right));
+    bottom: auto;
+  }
+
+  .touch-inventory {
+    top: calc(50% - var(--touch-size) * 1.9);
+  }
+
+  .touch-phone {
+    top: calc(50% - var(--touch-size) * 0.45);
+  }
+
+  .touch-action {
+    top: calc(50% + var(--touch-size) * 0.75);
+  }
+}
+
+@media (orientation: portrait) and (pointer: coarse) and (max-height: 620px) {
+  .touch-controls {
+    --touch-size: clamp(40px, 11vw, 52px);
+  }
+}
