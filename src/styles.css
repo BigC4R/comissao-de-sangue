@@ -482,9 +482,9 @@
   }
 
   .touch-dpad {
-    top: auto;
+    top: max(14px, env(safe-area-inset-top));
     right: max(14px, env(safe-area-inset-right));
-    bottom: max(14px, env(safe-area-inset-bottom));
+    bottom: auto;
     left: auto;
     transform: none;
   }
@@ -492,8 +492,8 @@
   .touch-action,
   .touch-phone,
   .touch-inventory {
-    right: auto;
-    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
+    left: auto;
   }
 
   .touch-action {
