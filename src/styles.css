@@ -488,6 +488,9 @@
 
   /* Direcional na lateral esquerda; ação, celular e mochila na direita. */
   .touch-back {
+    position: absolute;
+    width: calc(var(--touch-size) * 1.2);
+    height: calc(var(--touch-size) * 1.2);
     top: calc(50% - var(--touch-size) * 0.6);
     right: auto;
     bottom: auto;
