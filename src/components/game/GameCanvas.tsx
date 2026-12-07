@@ -94,7 +94,9 @@ export function GameCanvas() {
     if (!view) return;
 
     const resize = () => {
-      const { width, height } = view.getBoundingClientRect();
+      // clientWidth/clientHeight permanecem no eixo lógico do jogo mesmo com o palco girado.
+      const width = view.clientWidth;
+      const height = view.clientHeight;
       if (width <= 0 || height <= 0) return;
       // Reserva a borda do canvas dentro da tela e mantém o jogo grande em celulares.
       const fit = Math.min(Math.max(1, width - 8) / GAME_W, Math.max(1, height - 8) / GAME_H);
@@ -160,12 +162,23 @@ export function GameCanvas() {
             const canvas = event.currentTarget;
             const rect = canvas.getBoundingClientRect();
             const border = getComputedStyle(canvas);
-            const left = rect.left + (Number.parseFloat(border.borderLeftWidth) || 0);
-            const top = rect.top + (Number.parseFloat(border.borderTopWidth) || 0);
-            const width = rect.width - (Number.parseFloat(border.borderLeftWidth) || 0) - (Number.parseFloat(border.borderRightWidth) || 0);
-            const height = rect.height - (Number.parseFloat(border.borderTopWidth) || 0) - (Number.parseFloat(border.borderBottomWidth) || 0);
-            const x = event.clientX - left;
-            const y = event.clientY - top;
+            const borderLeft = Number.parseFloat(border.borderLeftWidth) || 0;
+            const borderRight = Number.parseFloat(border.borderRightWidth) || 0;
+            const borderTop = Number.parseFloat(border.borderTopWidth) || 0;
+            const borderBottom = Number.parseFloat(border.borderBottomWidth) || 0;
+            const rotated = window.matchMedia("(orientation: portrait) and (pointer: coarse)").matches;
+            const width = rotated
+              ? rect.height - borderLeft - borderRight
+              : rect.width - borderLeft - borderRight;
+            const height = rotated
+              ? rect.width - borderTop - borderBottom
+              : rect.height - borderTop - borderBottom;
+            const x = rotated
+              ? rect.height - (event.clientY - rect.top) - borderLeft
+              : event.clientX - rect.left - borderLeft;
+            const y = rotated
+              ? event.clientX - rect.left - borderTop
+              : event.clientY - rect.top - borderTop;
             if (x < 0 || y < 0 || x > width || y > height) return;
             inputRef.current?.setPointer((x / width) * GAME_W, (y / height) * GAME_H);
             onVirtualInput("start", true);
