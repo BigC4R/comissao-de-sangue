@@ -20,12 +20,18 @@ const safeCode=(value:unknown):value is string => typeof value==="string"&&/^(Ar
 function sanitizeSettings(value:unknown):GameSettings{
   const saved=isRecord(value)?value:{};
   const rawBindings=isRecord(saved.bindings)?saved.bindings:{};
-  const bindings={...defaults.bindings};
+  const bindings={} as Record<SettingAction,string>;
   const used=new Set<string>();
   for(const action of actions){
     const code=rawBindings[action];
     if(safeCode(code)&&!used.has(code)){bindings[action]=code;used.add(code);}
-    else if(!used.has(bindings[action]))used.add(bindings[action]);
+  }
+  for(const action of actions){
+    if(bindings[action])continue;
+    const choices=[defaults.bindings[action],"KeyQ","KeyR","KeyT","KeyY","KeyU","KeyO","KeyP","Digit0","Digit1","Digit2","Numpad0","F11","F12"];
+    const fallback=choices.find((code)=>!used.has(code))??"F12";
+    bindings[action]=fallback;
+    used.add(fallback);
   }
   return {
     integerScale:bool(saved.integerScale,defaults.integerScale),
