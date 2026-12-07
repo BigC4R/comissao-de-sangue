@@ -496,6 +496,7 @@
     bottom: auto;
     left: 14px;
     font-size: 7px;
+    pointer-events: auto;
   }
 
   .touch-action,
