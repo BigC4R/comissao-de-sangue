@@ -438,7 +438,7 @@
 }
 
 
-/* Em celulares na vertical, gira o jogo completo para jogar deitado sem virar o aparelho. */
+/* O conteúdo roda no celular e distribui os controles pelas duas laterais. */
 @media (orientation: portrait) and (max-width: 600px) {
   .game-stage {
     inset: auto;
@@ -475,36 +475,45 @@
 
   .touch-dpad {
     display: grid;
+    top: max(14px, env(safe-area-inset-top));
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   .touch-controls > .touch-button {
     display: flex;
   }
 
-  .touch-dpad {
-    top: max(14px, env(safe-area-inset-top));
-    right: max(14px, env(safe-area-inset-right));
+  /* Direcional na lateral esquerda; ação, celular e mochila na direita. */
+  .touch-back {
+    top: calc(50% - var(--touch-size) * 0.6);
+    right: auto;
     bottom: auto;
-    left: auto;
-    transform: none;
+    left: max(14px, env(safe-area-inset-left));
+    font-size: 7px;
   }
 
   .touch-action,
   .touch-phone,
   .touch-inventory {
-    right: max(16px, env(safe-area-inset-right));
-    left: auto;
+    top: calc(100% - var(--touch-size) * 1.2 - 14px);
+    right: auto;
+    bottom: auto;
   }
 
   .touch-action {
-    bottom: max(14px, env(safe-area-inset-bottom));
+    left: calc(50% - var(--touch-size) * 1.8);
   }
 
   .touch-phone {
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--touch-size) * 1.45);
+    left: calc(50% - var(--touch-size) * 0.6);
+    font-size: 9px;
   }
 
   .touch-inventory {
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--touch-size) * 2.9);
+    left: calc(50% + var(--touch-size) * 0.6);
+    font-size: 7px;
   }
 }
