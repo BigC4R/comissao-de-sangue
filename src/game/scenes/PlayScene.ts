@@ -232,7 +232,7 @@ export class PlayScene implements Scene {
       ctx.fillStyle = PAL.gold; ctx.fillRect(175, 3, 77, 1); ctx.fillRect(175, 20, 77, 1);
       ctx.fillStyle = PAL.moss; ctx.fillRect(177, 5, 73, 14);
       text(ctx, "E  CELULAR", 213, 9, 6, "bone", "center", null);
-      const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(88,87,128,15);text(ctx,this.state.map===mission.map?"F: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],92,91,3,"gold","left",null);}
+      const mission=this.currentMission(); if(mission){ctx.fillStyle=PAL.black;ctx.fillRect(70,100,110,15);text(ctx,this.state.map===mission.map?"F: CONVERSAR COM "+mission.contact.toUpperCase():"SIGA PARA: "+MAPS[mission.map].name.split(" • ")[0],74,104,3,"gold","left",null);}
       const localX=this.player.x%GAME_W;
       const route=this.state.map==="santa-rita"&&localX>=130&&localX<=170?"↑ / E: ESTRADA DO FUNDÃO":this.state.map==="santa-rita"&&localX>=205&&localX<=240?"E: PRAÇA SILVIANO BRANDÃO":this.state.map==="ufv"&&localX>=18&&localX<=52?"E: QUATRO PILASTRAS":null;
       if(route){ctx.fillStyle=PAL.black;ctx.fillRect(4,52,Math.min(200,GAME_W-8),10);text(ctx,route,8,55,2,"bone","left",null);}
@@ -334,17 +334,17 @@ export class PlayScene implements Scene {
 
   private drawTalk(ctx:CanvasRenderingContext2D){
     const m=this.currentMission(), body=m?.dialogue??m?.objective??"A conversa terminou.";
-    // Mantém a caixa na lateral esquerda, abaixo do direcional no celular.
-    ctx.fillStyle="rgba(5,4,11,.98)";ctx.fillRect(65,87,190,58);ctx.fillStyle=PAL.ghost;ctx.fillRect(65,87,190,2);ctx.fillRect(65,143,190,2);
-    text(ctx,(m?.contact??"CONTATO").toUpperCase(),71,93,6,"gold","left",null);
-    ctx.font='700 6px Arial, "Segoe UI", sans-serif';
+    // Caixa de fala na lateral esquerda, centralizada e sem cobrir o direcional.
+    ctx.fillStyle="rgba(5,4,11,.98)";ctx.fillRect(70,100,186,45);ctx.fillStyle=PAL.ghost;ctx.fillRect(70,100,186,2);ctx.fillRect(70,143,186,2);
+    text(ctx,(m?.contact??"CONTATO").toUpperCase(),76,105,5,"gold","left",null);
+    ctx.font='700 5px Arial, "Segoe UI", sans-serif';
     const lines:string[]=[];let line="";
-    for(const word of body.split(/\s+/)){const candidate=(line+" "+word).trim();if(line&&ctx.measureText(candidate).width>170){lines.push(line);line=word;}else line=candidate;}
+    for(const word of body.split(/\s+/)){const candidate=(line+" "+word).trim();if(line&&ctx.measureText(candidate).width>165){lines.push(line);line=word;}else line=candidate;}
     if(line)lines.push(line);
-    lines.slice(0,2).forEach((part,i)=>text(ctx,part,71,104+i*7,6,"bone","left",null));
+    lines.slice(0,2).forEach((part,i)=>text(ctx,part,76,113+i*6,5,"bone","left",null));
     const options=m?.responseOptions??[];
-    if(options.length){text(ctx,"RESPOSTA "+(this.choice+1)+"/"+options.length,71,120,5,"ash","left",null);text(ctx,options[this.choice]??options[0]!,71,128,5,"gold","left",null);text(ctx,"← / → TROCAR   E: CONFIRMAR",71,137,4,"ghost","left",null);}
-    else text(ctx,"E: CONTINUAR   ESC: VOLTAR",71,137,4,"ghost","left",null);
+    if(options.length){text(ctx,"RESPOSTA "+(this.choice+1)+"/"+options.length,76,127,4,"ash","left",null);text(ctx,options[this.choice]??options[0]!,76,134,5,"gold","left",null);text(ctx,"← / → TROCAR  E: CONFIRMAR",76,141,3,"ghost","left",null);}
+    else text(ctx,"E: CONTINUAR  ESC: VOLTAR",76,139,4,"ghost","left",null);
   }
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-(getSettings().pixelPerfectCamera?Math.round(this.cameraX):this.cameraX),0);
