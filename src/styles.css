@@ -475,11 +475,11 @@
 
   .touch-dpad {
     display: grid;
-    top: max(14px, env(safe-area-inset-top));
+    top: auto;
     right: auto;
-    bottom: auto;
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: 14px;
+    left: 14px;
+    transform: none;
   }
 
   .touch-controls > .touch-button {
@@ -491,32 +491,29 @@
     position: absolute;
     width: calc(var(--touch-size) * 1.2);
     height: calc(var(--touch-size) * 1.2);
-    top: calc(50% - var(--touch-size) * 0.6);
+    top: 14px;
     right: auto;
     bottom: auto;
-    left: max(14px, env(safe-area-inset-left));
+    left: 14px;
     font-size: 7px;
   }
 
   .touch-action,
   .touch-phone,
   .touch-inventory {
+    left: calc(100% - var(--touch-size) * 1.2 - 14px);
     top: calc(100% - var(--touch-size) * 1.2 - 14px);
     right: auto;
     bottom: auto;
   }
 
-  .touch-action {
-    left: calc(50% - var(--touch-size) * 1.8);
-  }
-
   .touch-phone {
-    left: calc(50% - var(--touch-size) * 0.6);
+    top: calc(50% - var(--touch-size) * 0.6);
     font-size: 9px;
   }
 
   .touch-inventory {
-    left: calc(50% + var(--touch-size) * 0.6);
+    top: 14px;
     font-size: 7px;
   }
 }
