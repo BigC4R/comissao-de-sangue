@@ -436,3 +436,71 @@
     bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--touch-size) * 3.7);
   }
 }
+
+
+/* Em celulares na vertical, gira o jogo completo para jogar deitado sem virar o aparelho. */
+@media (orientation: portrait) and (pointer: coarse) {
+  .game-stage {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: 100dvh;
+    height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center;
+  }
+
+  .game-view {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .touch-controls {
+    --touch-size: clamp(40px, 10vh, 48px);
+    inset: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .touch-controls::after {
+    display: none;
+    content: none;
+  }
+
+  .touch-dpad,
+  .touch-controls > .touch-button {
+    display: flex;
+  }
+
+  .touch-dpad {
+    top: max(12px, env(safe-area-inset-top));
+    right: auto;
+    bottom: auto;
+    left: max(14px, env(safe-area-inset-left));
+    transform: none;
+  }
+
+  .touch-action,
+  .touch-phone,
+  .touch-inventory {
+    right: auto;
+    left: max(16px, env(safe-area-inset-left));
+  }
+
+  .touch-action {
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .touch-phone {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--touch-size) * 1.45);
+  }
+
+  .touch-inventory {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--touch-size) * 2.9);
+  }
+}
