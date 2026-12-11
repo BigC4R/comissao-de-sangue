@@ -65,7 +65,7 @@ export class PlayScene implements Scene {
       return;
     }
     if(Input.justPressed("inventory")){if(this.bagOpen)this.bagOpen=false;else if(!this.phoneOpen&&!this.pauseOpen&&!this.talking&&!this.ending)this.bagOpen=true;return;}
-    if(this.bagOpen){if(Input.justPressed("back"))this.bagOpen=false;return;}
+    if(this.bagOpen){if(Input.justPressed("back")||Input.justPressed("inventory")){this.bagOpen=false;playSfx("back");}return;}
     const pointer = Input.takePointer();
     if (pointer && !this.phoneOpen && !this.bagOpen && !this.pauseOpen && !this.talking && !this.ending && pointer.x >= 176 && pointer.x <= 254 && pointer.y <= 23) {
       this.phoneOpen = true;
