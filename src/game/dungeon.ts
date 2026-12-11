@@ -113,3 +113,16 @@ export function drawDungeonForeground(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = PAL.black; ctx.fillRect(80, 92, 96, 4);
   ctx.fillStyle = PAL.violet; ctx.fillRect(88, 88, 80, 1);
 }
+
+/** Continua o calabouço sem repetir o Cristo em cada tela de rolagem. */
+export function drawDungeonContinuation(ctx:CanvasRenderingContext2D,time:number){
+  ctx.fillStyle=PAL.night;ctx.fillRect(0,0,GAME_W,GAME_H);
+  for(let y=16;y<96;y+=12)for(let x=-16+(y%24?16:0);x<GAME_W;x+=32){
+    ctx.fillStyle=PAL.plum;ctx.fillRect(x+1,y+1,30,10);ctx.fillStyle=PAL.violet;ctx.fillRect(x+2,y+1,27,1);
+  }
+  for(const x of [30,226]){ctx.fillStyle=PAL.black;ctx.fillRect(x-5,18,12,79);ctx.fillStyle=PAL.stone;ctx.fillRect(x-7,20,16,4);ctx.fillRect(x-7,90,16,6);for(let y=25;y<90;y+=13){ctx.fillStyle=PAL.ash;ctx.fillRect(x,y,2,11);}}
+  for(let x=48;x<220;x+=52){ctx.fillStyle=PAL.ash;ctx.fillRect(x,36,2,28);ctx.fillStyle=PAL.stone;ctx.fillRect(x-2,63,6,4);}
+  ctx.fillStyle=PAL.black;ctx.fillRect(0,96,GAME_W,48);
+  for(let y=97;y<GAME_H;y+=12)for(let x=y%24?-20:0;x<GAME_W;x+=40){ctx.fillStyle=PAL.night;ctx.fillRect(x+1,y,38,10);ctx.fillStyle=PAL.plum;ctx.fillRect(x+2,y,35,1);}
+  for(const x of [74,182]){ctx.fillStyle=PAL.wood;ctx.fillRect(x,63,3,15);ctx.fillStyle=PAL.rust;ctx.fillRect(x-2,61,7,6);ctx.fillStyle=PAL.gold;ctx.fillRect(x-1,54+Math.floor(time*5)%2,5,9);}
+}
