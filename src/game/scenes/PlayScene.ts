@@ -340,7 +340,7 @@ export class PlayScene implements Scene {
     text(ctx,(m?.contact??"CONTATO").toUpperCase(),x+width-7,y+6,5,"gold","right",null);
     ctx.font='700 6px Arial, "Segoe UI", sans-serif';
     const lines:string[]=[];let line="";
-    for(const word of body.split(/\\s+/)){const candidate=(line+" "+word).trim();if(line&&ctx.measureText(candidate).width>136){lines.push(line);line=word;}else line=candidate;}
+    for(const word of body.split(/\s+/)){const candidate=(line+" "+word).trim();if(line&&ctx.measureText(candidate).width>136){lines.push(line);line=word;}else line=candidate;}
     if(line)lines.push(line);
     lines.slice(0,2).forEach((part,i)=>text(ctx,part,x+width-7,y+16+i*7,5,"bone","right",null));
     const options=m?.responseOptions??[];
