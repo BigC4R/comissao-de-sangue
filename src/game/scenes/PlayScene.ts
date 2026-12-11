@@ -23,6 +23,7 @@ const PHONE_APPS = ["CÂMERA", "LIGAÇÕES", "SMS/MISSÕES", "BANCO"] as const;
 export class PlayScene implements Scene {
   player: Player;
   private talking = false;
+  private talkSlide=0;
   private choice = 0;
   private state: CampaignSave;
   private ending: string | null = null;
@@ -179,7 +180,7 @@ export class PlayScene implements Scene {
     }
     const spots:Record<string,{map:string;x:number}>={"Neide":{map:"santo-antonio",x:145},"Seu Osvaldo":{map:"bom-jesus",x:330},"Profª Sônia":{map:"ufv",x:285},"Tchaco":{map:"fundao",x:410},"Tião":{map:"onibus",x:145},"Dona Fia":{map:"santa-rita",x:155},"Bia":{map:"ufv",x:610},"Wendell":{map:"cenac",x:410},"Betão":{map:"santa-rita",x:410},"Sr. Medeiros":{map:"fundao",x:550},"Seu Zé":{map:"bom-jesus",x:210},"Marlene":{map:"ufv",x:450},"Delegada Helena":{map:"bom-jesus",x:610}};
     const talkSpot=mission?spots[mission.contact]:undefined;
-    if(confirm&&mission&&talkSpot&&this.state.map===talkSpot.map&&near(talkSpot.x)){this.talking=true;this.choice=0;return;}
+    if(confirm&&mission&&talkSpot&&this.state.map===talkSpot.map&&near(talkSpot.x)){this.talking=true;this.talkSlide=0;this.choice=0;return;}
     const exits=MAP_EXITS[this.state.map];
     if(this.player.x>=WORLD_WIDTH-FRAME_W-1&&exits?.right){this.beginTransition(exits.right,"left",game);return;}
     if(this.player.x<=1&&exits?.left){this.beginTransition(exits.left,"right",game);return;}
@@ -334,16 +335,18 @@ export class PlayScene implements Scene {
 
   private drawTalk(ctx:CanvasRenderingContext2D){
     const m=this.currentMission(), body=m?.dialogue??m?.objective??"A conversa terminou.";
-    ctx.fillStyle="rgba(5,4,11,.98)";ctx.fillRect(6,72,244,68);ctx.fillStyle=PAL.ghost;ctx.fillRect(6,72,244,2);ctx.fillRect(6,138,244,2);
-    text(ctx,(m?.contact??"CONTATO").toUpperCase(),16,78,6,"gold","left",null);
-    ctx.font='700 6px Arial, "Segoe UI", sans-serif';
+    const x=GAME_W-(160*this.talkSlide), y=72;
+    ctx.save();ctx.fillStyle="rgba(5,4,11,.98)";ctx.fillRect(x,y,154,68);ctx.fillStyle=PAL.ghost;ctx.fillRect(x,y,154,2);ctx.fillRect(x,y+66,154,2);
+    text(ctx,(m?.contact??"CONTATO").toUpperCase(),x+146,y+8,5,"gold","right",null);
+    ctx.font='700 5px Arial, "Segoe UI", sans-serif';
     const lines:string[]=[];let line="";
-    for(const word of body.split(/\s+/)){const candidate=(line+" "+word).trim();if(line&&ctx.measureText(candidate).width>220){lines.push(line);line=word;}else line=candidate;}
+    for(const word of body.split(/\\s+/)){const candidate=(line+" "+word).trim();if(line&&ctx.measureText(candidate).width>136){lines.push(line);line=word;}else line=candidate;}
     if(line)lines.push(line);
-    lines.slice(0,2).forEach((part,i)=>text(ctx,part,16,91+i*9,6,"bone","left",null));
+    lines.slice(0,2).forEach((part,i)=>text(ctx,part,x+146,y+20+i*7,5,"bone","right",null));
     const options=m?.responseOptions??[];
-    if(options.length){text(ctx,"RESPOSTA "+(this.choice+1)+"/"+options.length,16,111,6,"ash","left",null);text(ctx,options[this.choice]??options[0]!,16,120,7,"gold","left",null);text(ctx,"← / → TROCAR   E: CONFIRMAR",16,131,6,"ghost","left",null);}
-    else text(ctx,"E: CONTINUAR   ESC: VOLTAR",16,128,6,"ghost","left",null);
+    if(options.length){text(ctx,"RESPOSTA "+(this.choice+1)+"/"+options.length,x+146,y+38,4,"ash","right",null);text(ctx,options[this.choice]??options[0]!,x+146,y+48,4,"gold","right",null);text(ctx,"← / → TROCAR  E: CONFIRMAR",x+146,y+60,3,"ghost","right",null);}
+    else text(ctx,"E: CONTINUAR  ESC: VOLTAR",x+146,y+58,4,"ghost","right",null);
+    ctx.restore();
   }
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-(getSettings().pixelPerfectCamera?Math.round(this.cameraX):this.cameraX),0);
