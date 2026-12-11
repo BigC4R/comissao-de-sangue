@@ -1,5 +1,5 @@
 import { GAME_H, GAME_W } from "../config";
-import { drawDungeon, drawDungeonForeground } from "../dungeon";
+import { drawDungeon, drawDungeonForeground, drawDungeonContinuation } from "../dungeon";
 import type { Game } from "../engine";
 import { Input } from "../input";
 import { Player } from "../entities/Player";
@@ -352,7 +352,7 @@ export class PlayScene implements Scene {
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-(getSettings().pixelPerfectCamera?Math.round(this.cameraX):this.cameraX),0);
     const firstScreen=Math.max(0,Math.min(WORLD_SCREENS-1,Math.floor(this.cameraX/GAME_W))),lastScreen=Math.min(WORLD_SCREENS-1,firstScreen+1);
-    for(let screen=firstScreen;screen<=lastScreen;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else if(this.state.map==="bom-jesus"&&screen>0)drawBomJesusContinuation(ctx,screen,time);else scene?.draw(ctx,time);ctx.restore();}
+    for(let screen=firstScreen;screen<=lastScreen;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone){if(screen===0)drawDungeon(ctx,time);else drawDungeonContinuation(ctx,time);}else if(this.state.map==="bom-jesus"&&screen>0)drawBomJesusContinuation(ctx,screen,time);else scene?.draw(ctx,time);ctx.restore();}
     if(this.state.timeOfDay!=="dia"&&this.state.timeOfDay!=="manha"){const tint=this.state.timeOfDay==="fim-de-tarde"?"rgba(121,64,48,.18)":this.state.timeOfDay==="anoitecer"?"rgba(31,22,50,.24)":this.state.timeOfDay==="noite"?"rgba(10,14,36,.3)":"rgba(33,28,48,.22)";ctx.fillStyle=tint;ctx.fillRect(0,0,WORLD_WIDTH,GAME_H);}
     drawParallaxLayers(ctx,this.state.map,time,this.cameraX);
     for(let screen=firstScreen;screen<=lastScreen;screen++)drawZoneDetails(ctx,this.state.map,screen,time,this.state.timeOfDay==="noite"||this.state.timeOfDay==="madrugada");
@@ -360,7 +360,7 @@ export class PlayScene implements Scene {
     const residents:Record<string,{id:string;x:number}[]>={"ufv":[{id:"sonia",x:285},{id:"bia",x:610},{id:"marlene",x:450}],"santa-rita":[{id:"dona-fia",x:155},{id:"betao",x:410},{id:"policiala",x:610}],"fundao":[{id:"seita",x:150},{id:"tchaco",x:410},{id:"medeiros",x:550},{id:"benicio",x:690}],"santo-antonio":[{id:"vitima1",x:145},{id:"esposa",x:420},{id:"filho",x:600}],"cenac":[{id:"professora",x:150},{id:"wendell",x:410}],"onibus":[{id:"tiao",x:145},{id:"vitima2",x:430}],"bom-jesus":[{id:"seu-ze",x:210},{id:"dono",x:330},{id:"policiala",x:610}]};
     for(const resident of residents[this.state.map]??[]){const character=CHARACTERS.find(c=>c.id===resident.id);if(character){const pace=time*.7+resident.x*.05,drift=Math.sin(pace)*9,walking=Math.abs(Math.cos(pace))>.35;ctx.drawImage(chibiFrame(character,Math.cos(pace)>=0?"right":"left",walking?"walk":"idle",Math.floor(time*5)),resident.x+drift,101+Math.abs(Math.sin(pace*1.7))*2);}}
     if(this.state.map==="bom-jesus"&&this.state.introDone&&!this.caboBattleDone){const cabo=CHARACTERS.find(c=>c.id==="policial");if(cabo)ctx.drawImage(chibiFrame(cabo,"down","idle",Math.floor(time*2)),190,101);}
-    if(withPlayer)this.player.draw(ctx,time);if(this.state.map==="bom-jesus"&&!this.state.introDone)for(let screen=0;screen<WORLD_SCREENS;screen++){ctx.save();ctx.translate(screen*GAME_W,0);drawDungeonForeground(ctx);ctx.restore();}ctx.restore();
+    if(withPlayer)this.player.draw(ctx,time);if(this.state.map==="bom-jesus"&&!this.state.introDone){ctx.save();drawDungeonForeground(ctx);ctx.restore();}ctx.restore();
   }
   private drawBag(ctx:CanvasRenderingContext2D){ctx.fillStyle="rgba(5,4,10,.86)";ctx.fillRect(0,0,GAME_W,GAME_H);ctx.fillStyle=PAL.ash;ctx.fillRect(31,28,194,88);ctx.fillStyle=PAL.black;ctx.fillRect(34,31,188,82);text(ctx,"MOCHILA",128,40,6,"gold");if(!this.state.inventory.length)text(ctx,"VAZIA",128,65,4,"bone");else this.state.inventory.slice(0,6).forEach((item,i)=>text(ctx,item,58,56+i*8,3,"bone","left",null));text(ctx,"I / U / ESC: FECHAR",128,101,3,"ghost");}
   private drawPause(ctx:CanvasRenderingContext2D) {
