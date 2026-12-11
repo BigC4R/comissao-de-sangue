@@ -14,6 +14,7 @@ import { playMusic } from "../music";
 import { MainMenuScene } from "./MainMenuScene";
 import { BattleScene } from "./BattleScene";
 import { SCENERIES } from "../scenery";
+import { drawBomJesusContinuation } from "../scenery/bomJesus";
 import { freshSave, loadSave, saveCampaign, missionNow, MAIN_MISSIONS, SIDE_MISSIONS, MAPS, finishMainMission, finishSideMission, type CampaignSave } from "../campaign";
 import { getSettings } from "../settings";
 import { playSfx } from "../sfx";
@@ -351,7 +352,7 @@ export class PlayScene implements Scene {
   private drawWorld(ctx:CanvasRenderingContext2D,time:number,withPlayer:boolean){
     const map=MAPS[this.state.map],scene=SCENERIES.find(item=>item.id===map.sceneryId);ctx.save();ctx.translate(-(getSettings().pixelPerfectCamera?Math.round(this.cameraX):this.cameraX),0);
     const firstScreen=Math.max(0,Math.min(WORLD_SCREENS-1,Math.floor(this.cameraX/GAME_W))),lastScreen=Math.min(WORLD_SCREENS-1,firstScreen+1);
-    for(let screen=firstScreen;screen<=lastScreen;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else scene?.draw(ctx,time);ctx.restore();}
+    for(let screen=firstScreen;screen<=lastScreen;screen++){ctx.save();ctx.translate(screen*GAME_W,0);if(this.state.map==="bom-jesus"&&!this.state.introDone)drawDungeon(ctx,time);else if(this.state.map==="bom-jesus"&&screen>0)drawBomJesusContinuation(ctx,screen,time);else scene?.draw(ctx,time);ctx.restore();}
     if(this.state.timeOfDay!=="dia"&&this.state.timeOfDay!=="manha"){const tint=this.state.timeOfDay==="fim-de-tarde"?"rgba(121,64,48,.18)":this.state.timeOfDay==="anoitecer"?"rgba(31,22,50,.24)":this.state.timeOfDay==="noite"?"rgba(10,14,36,.3)":"rgba(33,28,48,.22)";ctx.fillStyle=tint;ctx.fillRect(0,0,WORLD_WIDTH,GAME_H);}
     drawParallaxLayers(ctx,this.state.map,time,this.cameraX);
     for(let screen=firstScreen;screen<=lastScreen;screen++)drawZoneDetails(ctx,this.state.map,screen,time,this.state.timeOfDay==="noite"||this.state.timeOfDay==="madrugada");
