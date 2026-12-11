@@ -99,9 +99,23 @@ export class BattleScene implements Scene {
     }
   }
   private enemyTurn(game:Game,fast=false){
-    this.mode="dodge";this.dodgeTime=fast?3.8:3.1;this.px=128;this.py=91;
-    const n=(fast?8:5)+(this.phase-1)*2;for(let i=0;i<n;i++){const side=i%2===0?88:168;this.bullets.push({x:side,y:72+(i%3)*12,vx:(this.px-side)*(fast?.52:.38),vy:fast?((i%2)?28:-18):((i%2)?18:-10)});}
-    if(!game)return;
+    this.mode="dodge";this.dodgeTime=fast?4.2:3.4;this.px=128;this.py=91;this.bullets=[];
+    const speed=fast?1.35:1,phase=this.phase-1,id=this.opponent.spriteId;
+    if(id==="wendell"){
+      // Wendell alterna ataques: mira o jogador na fase 1 e fecha a arena com espirais na fase 2.
+      if(this.phase===1){
+        const angle=Math.atan2(this.py-91,this.px-128);
+        for(let n=0;n<9;n++){const a=angle+n*.69,side=n%2?174:82;this.bullets.push({x:side,y:72+(n%4)*10,vx:Math.cos(a)*(fast?64:48),vy:Math.sin(a)*(fast?56:42)});}
+      }else{
+        const count=14;for(let n=0;n<count;n++){const a=game.time*1.4+n*Math.PI*2/count;this.bullets.push({x:128,y:91,vx:Math.cos(a)*(fast?52:38),vy:Math.sin(a)*(fast?48:34)});}
+      }
+    }else if(id==="benicio"){
+      const count=10+phase*4,angle=game.time*1.7+phase*.38;for(let n=0;n<count;n++){const a=angle+n*Math.PI*2/count;this.bullets.push({x:128,y:91,vx:Math.cos(a)*(fast?50:36),vy:Math.sin(a)*(fast?45:32)});}
+    }else if(id==="tchaco"){
+      for(let n=0;n<7+phase*2;n++){const lane=n%3,side=n%2?174:82;this.bullets.push({x:side,y:74+lane*14,vx:(side<128?1:-1)*(42+lane*8)*speed,vy:(lane-1)*12*speed});}
+    }else{
+      for(let n=0;n<5+phase;n++){const side=n%2?174:82;this.bullets.push({x:side,y:74+(n%3)*15,vx:(side<128?1:-1)*(fast?56:42),vy:0});}
+    }
   }
   private closeDeal(){if(this.opponent.boss&&this.phase<this.opponent.phases){this.phase++;this.interest=18;this.irritation=14;this.observed=false;this.phaseMessage="FASE "+this.phase+" • "+this.opponent.name+" muda de estratégia";this.mode="menu";this.choice=0;this.subChoice=0;return;}this.save.money+=this.opponent.boss?500:150;if(this.opponent.completionMark&&!this.save.messages.includes(this.opponent.completionMark))this.save.messages.unshift(this.opponent.completionMark);this.finish("VENDA FECHADA!");}
   private finish(message:string){playSfx(message.includes("PERDEU")||message.includes("ENCERRADA")?"fail":"success");this.mode="result";this.result=message;saveCampaign(this.save);}
