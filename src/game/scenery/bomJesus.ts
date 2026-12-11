@@ -55,14 +55,23 @@ export const bomJesus: Scenery = {
   },
 };
 
-/** Trechos seguintes do morro do BJ: mantêm a paisagem contínua sem duplicar o Cristo. */
+
+// Completa o passeio pelo morro com camadas de casas, luzes e vegetação, sem outro Cristo.
 export function drawBomJesusContinuation(ctx:CanvasRenderingContext2D,screen:number,time:number){
-  sky(ctx,[C.sky1,C.sky2,C.sky3],90);
-  stars(ctx,33+screen*7,45,70,C.star,C.starD,time);
-  disc(ctx,34,20,8,C.moon);disc(ctx,37,18,7,C.sky1);
-  ctx.fillStyle=C.earth;
-  for(let x=0;x<GAME_W;x++){const ridge=78+Math.pow(Math.abs(x-128)/128,1.5)*24+Math.sin((x+screen*37)*.035)*3;ctx.fillRect(x,Math.round(ridge),1,GAME_H);}
-  for(let i=0;i<10;i++){const x=(i*31+screen*17)%GAME_W,y=91+(i%4)*10,col=HOUSES[(i+screen*2)%HOUSES.length]??HOUSES[0]!;rect(ctx,x,y,13,10,col);rect(ctx,x+4,y+3,3,3,i%2?C.lit:C.dark);}
-  for(let i=0;i<24;i++){const y=139-i*2.4,x=118+Math.sin((i+screen*3)/3)*24;rect(ctx,x,y,18-i*.3,3,i%2?C.cobble:C.cobbleD);}
-  glow(ctx,48,48,24,C.halo,.08);glow(ctx,211,55,22,C.halo,.07);
+  sky(ctx,[C.sky1,C.sky2,C.sky3],88);
+  stars(ctx,24+screen*11,64,68,C.star,C.starD,time);
+  disc(ctx,36,20,8,C.moon);disc(ctx,39,18,7,C.sky1);
+  // Morros distantes em três tons para dar profundidade ao horizonte.
+  ctx.fillStyle="#202746";for(let x=0;x<GAME_W;x++){const y=58+Math.sin((x+screen*90)*.025)*9+Math.sin(x*.052)*4;ctx.fillRect(x,Math.floor(y),1,49);}
+  ctx.fillStyle="#394466";for(let x=0;x<GAME_W;x++){const y=72+Math.sin((x+screen*43)*.032)*7+Math.sin(x*.07)*3;ctx.fillRect(x,Math.floor(y),1,42);}
+  ctx.fillStyle=C.earth;for(let x=0;x<GAME_W;x++){const y=86+Math.pow(Math.abs(x-128)/128,1.4)*20+Math.sin((x+screen*31)*.04)*2;ctx.fillRect(x,Math.floor(y),1,GAME_H);}
+  // Casas de encosta com telhados, janelas quentes e varandas.
+  for(let i=0;i<13;i++){const x=(i*43+screen*23)%240,y=73+(i%4)*9-(i%3)*3,col=HOUSES[(i+screen*2)%HOUSES.length]??HOUSES[0]!;const w=11+i%3*3;rect(ctx,x,y,w,8,col);rect(ctx,x-1,y-2,w+2,2,C.earthD);rect(ctx,x+2,y+3,2,3,C.lit);rect(ctx,x+7,y+3,2,3,i%3?C.dark:C.lit);if(i%4===0)rect(ctx,x+3,y+8,w-4,1,C.concreteD);}
+  // Rua sinuosa iluminada e pedras no primeiro plano.
+  for(let i=0;i<23;i++){const y=145-i*2.3,x=112+Math.sin((i+screen*2)/3)*28+(screen%2?13:-8);rect(ctx,x,y,22-i*.35,3,i%2?C.cobble:C.cobbleD);if(i%5===0)rect(ctx,x+3,y-1,2,1,C.concreteL);}
+  for(let i=0;i<17;i++){const x=(i*17+screen*9)%GAME_W,y=108+(i%5)*7;rect(ctx,x,y,2,2,i%3?C.earthD:C.earthL);}
+  // Silhuetas de árvores e postes com pontos de luz ao longo da descida.
+  for(let i=0;i<6;i++){const x=12+i*47+(screen%2?15:0),base=104+(i%2)*5;rect(ctx,x,base-13,2,14,C.dark);rect(ctx,x-4,base-11,10,5,"#27352f");rect(ctx,x-3,base-15,8,5,"#354a3b");}
+  for(const x of [28,222]){rect(ctx,x,88,2,18,C.dark);rect(ctx,x-3,86,8,3,C.concreteD);glow(ctx,x,84,13,C.lit,.12);}
+  for(let i=0;i<4;i++){const fx=(time*9+i*61+screen*37)%GAME_W,fy=66+(i%3)*13;rect(ctx,fx,fy,2,2,C.lit);}
 }
