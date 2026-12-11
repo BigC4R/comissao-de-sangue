@@ -54,3 +54,15 @@ export const bomJesus: Scenery = {
     rect(ctx, 125, 18, 6, 2, C.statueD);
   },
 };
+
+/** Trechos seguintes do morro do BJ: mantêm a paisagem contínua sem duplicar o Cristo. */
+export function drawBomJesusContinuation(ctx:CanvasRenderingContext2D,screen:number,time:number){
+  sky(ctx,[C.sky1,C.sky2,C.sky3],90);
+  stars(ctx,33+screen*7,45,70,C.star,C.starD,time);
+  disc(ctx,34,20,8,C.moon);disc(ctx,37,18,7,C.sky1);
+  ctx.fillStyle=C.earth;
+  for(let x=0;x<GAME_W;x++){const ridge=78+Math.pow(Math.abs(x-128)/128,1.5)*24+Math.sin((x+screen*37)*.035)*3;ctx.fillRect(x,Math.round(ridge),1,GAME_H);}
+  for(let i=0;i<10;i++){const x=(i*31+screen*17)%GAME_W,y=91+(i%4)*10,col=HOUSES[(i+screen*2)%HOUSES.length]??HOUSES[0]!;rect(ctx,x,y,13,10,col);rect(ctx,x+4,y+3,3,3,i%2?C.lit:C.dark);}
+  for(let i=0;i<24;i++){const y=139-i*2.4,x=118+Math.sin((i+screen*3)/3)*24;rect(ctx,x,y,18-i*.3,3,i%2?C.cobble:C.cobbleD);}
+  glow(ctx,48,48,24,C.halo,.08);glow(ctx,211,55,22,C.halo,.07);
+}
