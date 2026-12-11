@@ -11,7 +11,7 @@ let remapping: SettingAction | null = null;
 const virtualKeys = new Set<GameAction>();
 const virtualPressed = new Set<GameAction>();
 let pointerPress: { x: number; y: number } | null = null;
-const ALIASES: Record<string, GameAction> = { KeyW:"up",KeyS:"down",KeyA:"left",KeyD:"right",Space:"start",KeyP:"phone",KeyU:"inventory" };
+const ALIASES: Record<string, GameAction> = { Escape:"back",Backspace:"back",KeyW:"up",KeyS:"down",KeyA:"left",KeyD:"right",Space:"start",KeyP:"phone",KeyU:"inventory" };
 function down(e: KeyboardEvent) {
   if (remapping) { e.preventDefault(); if (e.code !== "Escape") updateBinding(remapping, e.code); remapping = null; return; }
   const custom = Object.entries(getSettings().bindings).find((entry) => entry[1] === e.code);
